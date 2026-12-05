@@ -76,7 +76,7 @@ for i, ch in enumerate(chords * 20):
     env = np.clip(np.minimum((tt[m] - st) / 1.0, (st + seg + 1 - tt[m]) / 1.0), 0, 1)
     for f in ch:
         pad[m] += env * (np.sin(2 * np.pi * f * tt[m]) + 0.3 * np.sin(2 * np.pi * f * 2 * tt[m]))
-pad = pad / (np.abs(pad).max() + 1e-6) * 0.07
+pad = pad / (np.abs(pad).max() + 1e-6) * 0.16
 fade = np.clip(np.minimum(tt / 1.0, (TOTAL - tt) / 1.5), 0, 1)
 mix = voice + pad * fade
 mix = np.stack([mix, mix], 1)

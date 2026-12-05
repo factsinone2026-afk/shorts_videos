@@ -73,9 +73,9 @@ bed = (0.10 * np.sin(2 * np.pi * 110 * tt) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.2
        + 0.07 * np.sin(2 * np.pi * 164.81 * tt) + 0.05 * np.sin(2 * np.pi * 220 * tt)
        + 0.03 * np.sin(2 * np.pi * 329.63 * tt) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.5 * tt)))
 env = np.convolve(np.abs(voice), np.ones(4410) / 4410, mode="same")
-duck = 1 - 0.55 * np.clip(env / (env.max() + 1e-6) * 4, 0, 1)
+duck = 1 - 0.35 * np.clip(env / (env.max() + 1e-6) * 4, 0, 1)
 fade = np.clip(np.minimum(tt / 1.0, (total - tt) / 1.5), 0, 1)
-mix = voice + bed / np.abs(bed).max() * 0.12 * duck * fade
+mix = voice + bed / np.abs(bed).max() * 0.22 * duck * fade
 wav = f"{outdir}/{lang}_audio.wav"; sf.write(wav, np.stack([mix, mix], 1), SR)
 
 files = tpl.render(lang, outdir)
