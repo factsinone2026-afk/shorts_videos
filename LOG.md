@@ -27,6 +27,10 @@ Scripts: scripts/venus_v2.py (best current reference: template_venus.py visuals 
 
 Backlog: none. (Look up the ids of #2 and #3 via get_data video_title and fill them in.)
 
+## Branding (user-approved 2026-12-06)
+- Every video ends with the branded outro: scripts/outro.py outro_frame(t, lang) as the last scene (~2.4 s) under the voice line «Подпишись…» / «Follow…». No branded intro (hurts retention).
+- Logo: stopwatch with ФАКТ/FACT; RU accent teal (46,196,182), EN accent orange (255,140,50); scripts/branding_v2.py.
+
 ## Lessons learned (update after each analysis)
 - 2026-12-06 (self-review, before any stats): the octopus "3 hearts" fact is heavily overused in Shorts — prefer less-known facts; check that a fact is not already everywhere.
 - 2026-12-06: voice-over is mandatory; voice starts in the first 0.2 s with a question/contrast hook; on-screen text must match what the voice says.

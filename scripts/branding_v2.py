@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 FONT = "/usr/share/fonts/truetype/google-fonts/ofl/montserrat/Montserrat[wght].ttf"
 OUT = "/home/claude/brand/"
-import os; os.makedirs(OUT, exist_ok=True)
+import os
 
 def font(size, w="ExtraBold"):
     f = ImageFont.truetype(FONT, size); f.set_variation_by_name(w); return f
@@ -100,32 +100,34 @@ THEMES = {
 }
 C1, C2 = (14, 16, 24), (24, 28, 40)
 
-for lang, th in THEMES.items():
-    acc = th["acc"]
-    # avatar
-    A = 800
-    av = bg(A, A, C1, C2, acc, (A / 2, A / 2), 380)
-    stopwatch(av, A / 2, A / 2 + 40, 250, acc + (255,), th["letter"], 0.25)
-    av.convert("RGB").save(OUT + f"avatar_{lang}.png")
-    # banner 2560x1440, safe 1546x423
-    BW, BH = 2560, 1440
-    bn = bg(BW, BH, C1, C2, acc, (BW / 2, BH / 2), 700)
-    d = ImageDraw.Draw(bn, "RGBA")
-    r = np.random.default_rng(5)
-    sx0, sy0 = (BW - 1546) / 2, (BH - 423) / 2
-    for gy in range(0, BH + 200, 200):
-        for gx in range(0, BW + 200, 220):
-            x, y = gx + (110 if (gy // 200) % 2 else 0) + r.uniform(-20, 20), gy + r.uniform(-20, 20)
-            if sx0 - 60 < x < sx0 + 1546 + 60 and sy0 - 60 < y < sy0 + 423 + 60: continue
-            ICONS[int(r.integers(len(ICONS)))](d, x, y, 46, (255, 255, 255, 34), 3)
-    stopwatch(bn, sx0 + 190, BH / 2 + 15, 150, acc + (255,), th["letter"], 0.25)
-    d = ImageDraw.Draw(bn, "RGBA")
-    tx0, tw = sx0 + 400, 1546 - 420
-    s = 140
-    while d.textlength(th["title"], font=font(s)) > tw: s -= 4
-    f1 = font(s); d.text((tx0, sy0 + 70), th["title"], font=f1, fill=(255, 255, 255))
-    d.rectangle([tx0, sy0 + 80 + s * 1.05, tx0 + 140, sy0 + 88 + s * 1.05], fill=acc)
-    f2 = font(50, "SemiBold"); d.text((tx0, sy0 + 115 + s * 1.05), th["cats"], font=f2, fill=(210, 214, 225))
-    f3 = font(46, "Bold"); d.text((tx0, sy0 + 190 + s * 1.05), th["tag"], font=f3, fill=acc)
-    bn.convert("RGB").save(OUT + f"banner_{lang}.png")
-print("ok")
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    for lang, th in THEMES.items():
+        acc = th["acc"]
+        # avatar
+        A = 800
+        av = bg(A, A, C1, C2, acc, (A / 2, A / 2), 380)
+        stopwatch(av, A / 2, A / 2 + 40, 250, acc + (255,), th["letter"], 0.25)
+        av.convert("RGB").save(OUT + f"avatar_{lang}.png")
+        # banner 2560x1440, safe 1546x423
+        BW, BH = 2560, 1440
+        bn = bg(BW, BH, C1, C2, acc, (BW / 2, BH / 2), 700)
+        d = ImageDraw.Draw(bn, "RGBA")
+        r = np.random.default_rng(5)
+        sx0, sy0 = (BW - 1546) / 2, (BH - 423) / 2
+        for gy in range(0, BH + 200, 200):
+            for gx in range(0, BW + 200, 220):
+                x, y = gx + (110 if (gy // 200) % 2 else 0) + r.uniform(-20, 20), gy + r.uniform(-20, 20)
+                if sx0 - 60 < x < sx0 + 1546 + 60 and sy0 - 60 < y < sy0 + 423 + 60: continue
+                ICONS[int(r.integers(len(ICONS)))](d, x, y, 46, (255, 255, 255, 34), 3)
+        stopwatch(bn, sx0 + 190, BH / 2 + 15, 150, acc + (255,), th["letter"], 0.25)
+        d = ImageDraw.Draw(bn, "RGBA")
+        tx0, tw = sx0 + 400, 1546 - 420
+        s = 140
+        while d.textlength(th["title"], font=font(s)) > tw: s -= 4
+        f1 = font(s); d.text((tx0, sy0 + 70), th["title"], font=f1, fill=(255, 255, 255))
+        d.rectangle([tx0, sy0 + 80 + s * 1.05, tx0 + 140, sy0 + 88 + s * 1.05], fill=acc)
+        f2 = font(50, "SemiBold"); d.text((tx0, sy0 + 115 + s * 1.05), th["cats"], font=f2, fill=(210, 214, 225))
+        f3 = font(46, "Bold"); d.text((tx0, sy0 + 190 + s * 1.05), th["tag"], font=f3, fill=acc)
+        bn.convert("RGB").save(OUT + f"banner_{lang}.png")
+    print("ok")

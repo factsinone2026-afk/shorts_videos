@@ -58,6 +58,8 @@ LEAD = 0.15  # voice starts almost immediately (hook in first second)
 scenes = []
 for (fn, base), s in zip(tpl.SCENES, clips):
     scenes.append((fn, max(2.4, LEAD + len(s) / SR + 0.45)))
+sys.path.insert(0, HERE); from outro import outro_frame
+scenes[-1] = (lambda t, L: outro_frame(t, lang), max(2.4, scenes[-1][1]))
 tpl.SCENES = scenes
 total = sum(d for _, d in scenes)
 
