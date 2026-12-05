@@ -24,12 +24,15 @@ Scripts: scripts/venus_v2.py (best current reference: template_venus.py visuals 
 | 1 | 2026-12-05 | Venus v1 (no voice) | videos/Venus_RU.mp4 — uploaded by user, later apparently removed | videos/Venus_EN.mp4 — superseded, do NOT upload | ? | — |
 | 2 | 2026-12-05 | Octopus: 3 hearts, blue blood (voiced, mascot) | videos/Octopus_RU.mp4 — uploaded by user manually | videos/Octopus_EN.mp4 — uploaded by user manually | ? | ? |
 | 3 | 2026-12-06 | Venus v2 (voiced; precise wording) | videos/Venus_RU_v2.mp4 — given to user to upload MANUALLY, do NOT upload | videos/Venus_EN_v2.mp4 — given to user to upload MANUALLY, do NOT upload | ? | ? |
+| 4 | 2026-12-06 | Remake of EN #2 and #3: branded outro + seamless loop (bridge «And remember,» lands on the first frame) | — | videos/Octopus_EN_v3.mp4, videos/Venus_EN_v3.mp4 — given to user to upload MANUALLY (replacing the old EN uploads), do NOT upload | — | ? |
 
 Backlog: none. (Look up the ids of #2 and #3 via get_data video_title and fill them in.)
 
 ## Branding (user-approved 2026-12-06)
 - Every video ends with the branded outro: scripts/outro.py outro_frame(t, lang) as the last scene (~2.4 s) under the voice line «Подпишись…» / «Follow…». No branded intro (hurts retention).
 - Logo: stopwatch with ФАКТ/FACT; RU accent teal (46,196,182), EN accent orange (255,140,50); scripts/branding_v2.py.
+
+- Loop (user-approved 2026-12-06): after the outro add a ~1 s bridge scene whose voice is «And remember,» / «И запомни:» and whose last frame equals the video's first frame; first line of the video must complete that sentence. No fade-in on the first scene, no fade-out on the last, no music fade. Reference: scripts/venus_v3.py, scripts/octopus_v3.py.
 
 ## Lessons learned (update after each analysis)
 - 2026-12-06 (self-review, before any stats): the octopus "3 hearts" fact is heavily overused in Shorts — prefer less-known facts; check that a fact is not already everywhere.
@@ -44,3 +47,4 @@ Backlog: none. (Look up the ids of #2 and #3 via get_data video_title and fill t
 - 2026-12-06: channel grid thumbnail is an automatic mid-video frame — Venus showed a half-counted counter ("169 дней", "166 days"), which looks like a wrong fact. Counters must finish within ~0.8 s, and every frame must be a valid stand-alone image; tell the user to pick the hook frame as cover when uploading.
 - 2026-12-06: octopus captions at y≈1560 were covered by YouTube's title/description overlay. Captions must end above y≈1450 (bottom ~470 px is UI).
 - 2026-12-06 (YouTube Studio, first ~1.5 h): "viewed vs swiped away" — RU channel 41% stayed (1.1k views), EN channel 18% stayed (818 views; EN Octopus 570). Benchmark for a healthy Short is ~60%+. The first frame/second is losing people, EN much worse. Next videos: open on movement + a striking visual + spoken question in the first 0.5 s (no static title card), avoid well-known facts; for EN pick facts that are surprising to an international audience. Track this metric for every video (ask the user for Studio screenshots if Windsor can't return it).
+- 2026-12-06: the first frame must look good on its own (octopus blinked at t=0 → closed eyes on frame 1); check frame 0 and the last frame before shipping.
