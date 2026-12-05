@@ -1,18 +1,36 @@
 # Shorts log
 
 Channels (Windsor.ai youtube accounts):
-- RU «факты_за_минуту» — Windsor account 157861
-- EN «facts_in_one» — Windsor account 157848
+- RU «Факты за минуту» (@fakty_za_minutuu) — Windsor account 157861 (green octopus branding)
+- EN «Facts in One» (@facts_in_one1) — Windsor account 157848 (orange octopus branding)
 
 Video files are served to Windsor from:
 https://raw.githubusercontent.com/factsinone2026-afk/shorts_videos/main/videos/<file>.mp4
 
-Format so far: 1080x1920, 30 fps, ~24 s, animated text + simple shapes (PIL + ffmpeg), ambient music, no voice-over (no TTS available). Template: scripts/template_venus.py
+Format: 1080x1920, 30 fps, 18–25 s, PIL frames + ffmpeg, self-generated ambient music, **neural voice-over** (since 2026-12-06).
+Scripts: scripts/venus_v2.py (best current reference: template_venus.py visuals + voice synced per scene), scripts/octopus_voice.py (cartoon mascot + captions).
+
+## Voice-over (TTS) setup — user chose these voices
+- RU: Piper `ru_RU-ruslan-medium` (sid 0). EN: Kokoro `kokoro-en-v0_19`, sid 6 (am_michael). speed 1.05–1.08.
+- `pip install --break-system-packages "sherpa-onnx<2" soundfile scipy` (2.x has no espeak frontend — must be 1.x)
+- Models from GitHub releases (huggingface is blocked), extract into $TTS_MODELS (default /home/claude/tts):
+  https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-ruslan-medium.tar.bz2
+  https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-en-v0_19.tar.bz2
+- Write numbers as words in the voice text (TTS reads digits poorly). Normalise loudness; duck music under voice.
 
 ## Videos
 | # | Date | Topic | RU file | EN file | RU video id | EN video id |
 |---|------|-------|---------|---------|-------------|-------------|
-| 1 | 2026-12-05 | Venus: spin 243 d > year 225 d; retrograde | videos/Venus_RU.mp4 (uploaded by user manually) | videos/Venus_EN.mp4 (NOT yet uploaded — Windsor daily quota was used up) | ? | — |
+| 1 | 2026-12-05 | Venus v1 (no voice) | videos/Venus_RU.mp4 — uploaded by user, later apparently removed | videos/Venus_EN.mp4 — superseded, do NOT upload | ? | — |
+| 2 | 2026-12-05 | Octopus: 3 hearts, blue blood (voiced, mascot) | videos/Octopus_RU.mp4 — uploaded by user manually | videos/Octopus_EN.mp4 — uploaded by user manually | ? | ? |
+| 3 | 2026-12-06 | Venus v2 (voiced; precise wording) | videos/Venus_RU_v2.mp4 — given to user to upload MANUALLY, do NOT upload | videos/Venus_EN_v2.mp4 — given to user to upload MANUALLY, do NOT upload | ? | ? |
+
+Backlog: none. (Look up the ids of #2 and #3 via get_data video_title and fill them in.)
 
 ## Lessons learned (update after each analysis)
-- (none yet)
+- 2026-12-06 (self-review, before any stats): the octopus "3 hearts" fact is heavily overused in Shorts — prefer less-known facts; check that a fact is not already everywhere.
+- 2026-12-06: voice-over is mandatory; voice starts in the first 0.2 s with a question/contrast hook; on-screen text must match what the voice says.
+- 2026-12-06: be precise — e.g. Venus: its *rotation* (243 d) is longer than its year (225 d); sunrise-to-sunrise is ~117 d, so never claim "solar day longer than year".
+- 2026-12-06: one static picture for 18 s is too little — change the visual every 2–4 s (scenes/counters/bars), like venus_v2.
+- 2026-12-06: YouTube "inauthentic content" policy demonetises mass-produced template videos — vary layout, palette, scene types and mascot use between videos; don't ship the same template every day.
+- Keep all text above the bottom ~420 px and away from the right edge.

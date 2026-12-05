@@ -188,7 +188,7 @@ def s_bonus(t, L):
     d.text((110, cy + 250), "← " + lab, font=f, fill=ACCENT)
     w = d.textlength(lab2 + " →", font=f); d.text((W - 110 - w, cy + 250), lab2 + " →", font=f, fill=(255, 255, 255, 160))
     text_block(im, L["bonus_t"], 260, 88, t)
-    text_block(im, L["bonus_b"], 1360, 80, t, 1.0, ACCENT)
+    text_block(im, L["bonus_b"], 1290, 80, t, 1.0, ACCENT)
     return im
 
 def s_cta(t, L):
