@@ -135,7 +135,7 @@ def s_spin(t, L):
     f = font(BOLD, 44); w = d.textlength(L["name"], font=f)
     d.text(((W - w) / 2, 1080), L["name"], font=f, fill=(255, 255, 255, 200))
     text_block(im, L["spin_t"], 250, 84, t)
-    if t > 0.6: counter(im, t - 0.6, 243, L["spin_u"], 520, 2.6)
+    if t > 0.3: counter(im, t - 0.3, 243, L["spin_u"], 520, 0.8)
     return im
 
 def s_orbit(t, L):
@@ -153,7 +153,7 @@ def s_orbit(t, L):
         d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 200, 87, int(150 - k * 5)))
     paste_c(im, make_planet(65, t * 0.05), cx + rx * math.cos(ang), cy + ry * math.sin(ang))
     text_block(im, L["orbit_t"], 250, 84, t)
-    if t > 0.6: counter(im, t - 0.6, 225, L["orbit_u"], 520, 2.6)
+    if t > 0.3: counter(im, t - 0.3, 225, L["orbit_u"], 520, 0.8)
     return im
 
 def s_cmp(t, L):
