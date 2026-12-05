@@ -42,8 +42,11 @@ def stopwatch(img, cx, cy, R, acc, letter, frac=0.25):
             d.line([(cx + r_in * math.cos(ang), cy + r_in * math.sin(ang)), (cx + r_out * math.cos(ang), cy + r_out * math.sin(ang))],
                    fill=(235, 235, 240, 200), width=int(R * 0.025))
     # letter
-    f = font(int(R * 1.0), "Black")
-    bb = d.textbbox((0, 0), letter, font=f)
+    sz = int(R * 1.0)
+    while True:
+        f = font(sz, "Black"); bb = d.textbbox((0, 0), letter, font=f)
+        if bb[2] - bb[0] <= R * 1.18: break
+        sz -= 4
     d.text((cx - (bb[0] + bb[2]) / 2, cy - (bb[1] + bb[3]) / 2), letter, font=f, fill=(255, 255, 255))
     lay = lay.resize(img.size, Image.LANCZOS)
     img.alpha_composite(lay)
@@ -90,9 +93,9 @@ def icon_hourglass(d, x, y, s, col, w):
 ICONS = [icon_atom, icon_planet, icon_dna, icon_bulb, icon_globe, icon_flask, icon_hourglass]
 
 THEMES = {
-    "ru": dict(acc=(46, 196, 182), letter="Ф", title="ФАКТЫ ЗА МИНУТУ",
+    "ru": dict(acc=(46, 196, 182), letter="ФАКТ", title="ФАКТЫ ЗА МИНУТУ",
                cats="Космос · Природа · Человек · История · Наука", tag="Проверенный факт каждый день"),
-    "en": dict(acc=(255, 140, 50), letter="F", title="FACTS IN ONE",
+    "en": dict(acc=(255, 140, 50), letter="FACT", title="FACTS IN ONE",
                cats="Space · Nature · Human body · History · Science", tag="A verified fact every day"),
 }
 C1, C2 = (14, 16, 24), (24, 28, 40)
