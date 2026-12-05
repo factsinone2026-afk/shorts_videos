@@ -34,5 +34,5 @@ Backlog: none. (Look up the ids of #2 and #3 via get_data video_title and fill t
 - 2026-12-06: one static picture for 18 s is too little — change the visual every 2–4 s (scenes/counters/bars), like venus_v2.
 - 2026-12-06: YouTube "inauthentic content" policy demonetises mass-produced template videos — vary layout, palette, scene types and mascot use between videos; don't ship the same template every day.
 - Keep all text above the bottom ~420 px and away from the right edge.
-- 2026-12-06 (user feedback): background music was too quiet — music bed at ~0.22 of full scale, ducked only ~35% under the voice; keep peak < 1.0.
+- 2026-12-06 (user feedback, twice): music was not noticeable. Use scripts/music.py make_track() — a real rhythmic track (drums, bass, pad, keys; 'lofi' or 'space' style, change seed per video), mixed at ~0.38 under the voice, ducked 40%. User wants music that is catchy but mature/adult, not childish.
 - 2026-12-06 (user feedback): user dislikes the Russian Piper voice (sounds robotic). Natural RU voices (Silero, models on huggingface) are blocked by the network allowlist; if models.silero.ai or huggingface.co become reachable, switch RU voice to Silero (e.g. v4_ru speaker 'aidar' or 'eugene') and tell the user.
