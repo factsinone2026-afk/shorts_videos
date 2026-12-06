@@ -25,6 +25,7 @@ Scripts: scripts/venus_v2.py (best current reference: template_venus.py visuals 
 | 2 | 2026-12-05 | Octopus: 3 hearts, blue blood (voiced, mascot) | videos/Octopus_RU.mp4 — uploaded by user manually | videos/Octopus_EN.mp4 — uploaded by user manually | ? | ? |
 | 3 | 2026-12-06 | Venus v2 (voiced; precise wording) | videos/Venus_RU_v2.mp4 — given to user to upload MANUALLY, do NOT upload | videos/Venus_EN_v2.mp4 — given to user to upload MANUALLY, do NOT upload | ? | ? |
 | 4 | 2026-12-06 | Remake of EN #2 and #3: branded outro + seamless loop (bridge «And remember,» lands on the first frame) | — | videos/Octopus_EN_v3.mp4, videos/Venus_EN_v3.mp4 — given to user to upload MANUALLY (replacing the old EN uploads), do NOT upload | — | ? |
+| 5 | 2026-12-06 | Mars blue sunset — 3D ray-marched (scripts/mars_sunset3d.py + mars3d.py) | videos/MarsSunset3D_RU.mp4 — uploaded by Claude via Windsor, public | videos/MarsSunset3D_EN.mp4 — uploaded by Claude via Windsor, public | mfb0FnhwzLg | _LB_TOgVneU |
 
 Backlog: none. (Look up the ids of #2 and #3 via get_data video_title and fill them in.)
 
@@ -35,6 +36,8 @@ Backlog: none. (Look up the ids of #2 and #3 via get_data video_title and fill t
 - Loop (user-approved 2026-12-06): after the outro add a ~1 s bridge scene whose voice is «And remember,» / «И запомни:» and whose last frame equals the video's first frame; first line of the video must complete that sentence. No fade-in on the first scene, no fade-out on the last, no music fade. Reference: scripts/venus_v3.py, scripts/octopus_v3.py.
 
 ## Lessons learned (update after each analysis)
+- 2026-12-06 (user feedback): flat 2D vector scenes look cheap — use 3D (scripts/mars3d.py ray-marcher: terrain, shadows, haze, sky, ACES, bloom, god rays, grain), moving camera; final encode crf 21 maxrate 14M (~35 MB/27 s).
+- 2026-12-06: the long videos and Shorts scripts must be simple (1–2 numbers per fact, comparisons, short phrases).
 - 2026-12-06 (self-review, before any stats): the octopus "3 hearts" fact is heavily overused in Shorts — prefer less-known facts; check that a fact is not already everywhere.
 - 2026-12-06: voice-over is mandatory; voice starts in the first 0.2 s with a question/contrast hook; on-screen text must match what the voice says.
 - 2026-12-06: be precise — e.g. Venus: its *rotation* (243 d) is longer than its year (225 d); sunrise-to-sunrise is ~117 d, so never claim "solar day longer than year".
