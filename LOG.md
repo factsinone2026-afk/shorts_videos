@@ -22,12 +22,17 @@ Scripts: scripts/venus_v2.py (best current reference: template_venus.py visuals 
 | # | Date | Topic | RU file | EN file | RU video id | EN video id |
 |---|------|-------|---------|---------|-------------|-------------|
 | 1 | 2026-12-05 | Venus v1 (no voice) | videos/Venus_RU.mp4 — uploaded by user, later apparently removed | videos/Venus_EN.mp4 — superseded, do NOT upload | ? | — |
-| 2 | 2026-12-05 | Octopus: 3 hearts, blue blood (voiced, mascot) | videos/Octopus_RU.mp4 — uploaded by user manually | videos/Octopus_EN.mp4 — uploaded by user manually | ? | ? |
-| 3 | 2026-12-06 | Venus v2 (voiced; precise wording) | videos/Venus_RU_v2.mp4 — given to user to upload MANUALLY, do NOT upload | videos/Venus_EN_v2.mp4 — given to user to upload MANUALLY, do NOT upload | ? | ? |
+| 2 | 2026-12-05 | Octopus: 3 hearts, blue blood (voiced, mascot) | videos/Octopus_RU.mp4 — uploaded by user manually | videos/Octopus_EN.mp4 — uploaded by user manually | r0rHpBDXZ-g | mmNjfTq9fC4 |
+| 3 | 2026-12-06 | Venus v2 (voiced; precise wording) | videos/Venus_RU_v2.mp4 — given to user to upload MANUALLY, do NOT upload | videos/Venus_EN_v2.mp4 — given to user to upload MANUALLY, do NOT upload | v9EGqoUUtkc (the RU Venus on the channel, published 2026-12-05 19:39 UTC) | ZK6RkNGLsCU |
 | 4 | 2026-12-06 | Remake of EN #2 and #3: branded outro + seamless loop (bridge «And remember,» lands on the first frame) | — | videos/Octopus_EN_v3.mp4, videos/Venus_EN_v3.mp4 — given to user to upload MANUALLY (replacing the old EN uploads), do NOT upload | — | ? |
 | 5 | 2026-12-06 | Mars blue sunset — 3D ray-marched (scripts/mars_sunset3d.py + mars3d.py) | videos/MarsSunset3D_RU.mp4 — uploaded by Claude via Windsor, public | videos/MarsSunset3D_EN.mp4 — uploaded by Claude via Windsor, public | mfb0FnhwzLg | _LB_TOgVneU |
+| 6 | 2026-12-06 | Jupiter: biggest planet spins fastest (day 9 h 56 min, equator 45 000 km/h = 27× Earth, squashed −9 300 km); 3D ray-traced Jupiter (scripts/jupiter_spin.py + jupiter3d.py), left-aligned headline layout, lofi music seed 33 | videos/JupiterSpin_RU.mp4 — AWAITING APPROVAL | videos/JupiterSpin_EN.mp4 — AWAITING APPROVAL | — | — |
 
-Backlog: none. (Look up the ids of #2 and #3 via get_data video_title and fill them in.)
+Also on the channels (not made in these runs): long video «10 фактов о космосе…» RU xV08twFNb_8, EN «10 Space Facts…» Jm3CqTeQeIg (published 2026-12-06 ~02:00 UTC).
+
+Backlog: none.
+
+Windsor notes: trial = only last 30 days of history; YouTube Analytics fields (views/engaged_views/avg %) come back EMPTY for the first ~2–3 days after upload. Use the Data API fields (video_title, videourl, published_at, video_view_count, video_like_count, video_comment_count) for fresh videos; comments via comment_* fields.
 
 ## Branding (user-approved 2026-12-06)
 - Every video ends with the branded outro: scripts/outro.py outro_frame(t, lang) as the last scene (~2.4 s) under the voice line «Подпишись…» / «Follow…». No branded intro (hurts retention).
@@ -51,3 +56,6 @@ Backlog: none. (Look up the ids of #2 and #3 via get_data video_title and fill t
 - 2026-12-06: octopus captions at y≈1560 were covered by YouTube's title/description overlay. Captions must end above y≈1450 (bottom ~470 px is UI).
 - 2026-12-06 (YouTube Studio, first ~1.5 h): "viewed vs swiped away" — RU channel 41% stayed (1.1k views), EN channel 18% stayed (818 views; EN Octopus 570). Benchmark for a healthy Short is ~60%+. The first frame/second is losing people, EN much worse. Next videos: open on movement + a striking visual + spoken question in the first 0.5 s (no static title card), avoid well-known facts; for EN pick facts that are surprising to an international audience. Track this metric for every video (ask the user for Studio screenshots if Windsor can't return it).
 - 2026-12-06: the first frame must look good on its own (octopus blinked at t=0 → closed eyes on frame 1); check frame 0 and the last frame before shipping.
+- 2026-12-06 (lifetime counts, Data API): RU Venus 1483 views/20 likes (1.35%), RU Octopus 1274/6 (0.47%), RU Mars 599/13 in ~8 h (2.2%); EN Venus 1276/17 (1.3%), EN Octopus 1249/6 (0.48%), EN Mars 78/2 (stalled). Space facts get ~3x the like rate of the overused octopus fact → keep surprising, less-known facts; space works. EN Mars stalled at <100 views while RU Mars took off — EN hook/first second still weak; EN needs its own strong opener, not a translation.
+- 2026-12-06: no viewer comments yet, only our own pinned questions. Viewers voted nothing yet, but our pinned questions offered "Mars, Jupiter or Saturn" — follow up on it (Jupiter next) to reward commenters later.
+- 2026-12-06 (rendering bug): a starfield shifted with cv2 BORDER_WRAP by the camera yaw left a hard vertical seam in the sky (yaw≈π when looking down −z). Render the sky oversized and crop instead; boost a still ×4 to check dark areas for seams.
