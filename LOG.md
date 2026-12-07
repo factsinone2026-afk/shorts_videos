@@ -27,10 +27,14 @@ Scripts: scripts/venus_v2.py (best current reference: template_venus.py visuals 
 | 4 | 2026-12-06 | Remake of EN #2 and #3: branded outro + seamless loop (bridge «And remember,» lands on the first frame) | — | videos/Octopus_EN_v3.mp4, videos/Venus_EN_v3.mp4 — given to user to upload MANUALLY (replacing the old EN uploads), do NOT upload | — | ? |
 | 5 | 2026-12-06 | Mars blue sunset — 3D ray-marched (scripts/mars_sunset3d.py + mars3d.py) | videos/MarsSunset3D_RU.mp4 — uploaded by Claude via Windsor, public | videos/MarsSunset3D_EN.mp4 — uploaded by Claude via Windsor, public | mfb0FnhwzLg | _LB_TOgVneU |
 | 6 | 2026-12-06 | Jupiter: biggest planet spins fastest (day 9 h 56 min, equator 45 000 km/h = 27× Earth, squashed −9 300 km); 3D ray-traced Jupiter (scripts/jupiter_spin.py + jupiter3d.py), left-aligned headline layout, lofi music seed 33 | videos/JupiterSpin_RU.mp4 — AWAITING APPROVAL | videos/JupiterSpin_EN.mp4 — AWAITING APPROVAL | — | — |
+| 7 | 2026-12-07 | Russia vs Pluto — myth-buster, 3D globe (scripts/pluto_russia.py; Instagram 1 453 views first) | videos/PlutoRussia3D_RU.mp4 — uploaded by Claude via Windsor, public | videos/PlutoRussia3D_EN.mp4 — uploaded by Claude via Windsor, public | K_huahLiV0g | AOqBzDqOj38 |
+| 8 | 2026-12-07 | Moon far side is not dark — myth-buster (tidally locked; Sun lights both sides; at new moon the far side is fully lit; far side has almost no maria). Procedural 3D Moon/Earth (scripts/moon_myth.py + moon_globe.py), lower-third left-aligned captions, orbit diagram, lofi music seed 58. Sources: NASA StarChild, BBC Sky at Night | videos/MoonFarSide_RU.mp4 — AWAITING APPROVAL | videos/MoonFarSide_EN.mp4 — AWAITING APPROVAL | — | — |
 
 Also on the channels (not made in these runs): long video «10 фактов о космосе…» RU xV08twFNb_8, EN «10 Space Facts…» Jm3CqTeQeIg (published 2026-12-06 ~02:00 UTC).
 
-Backlog: none.
+Backlog: Black hole «vacuum cleaner» myth (scripts/bh_myth.py, made 2026-12-07 in another session, user uploads himself; not visible on the channels as of 2026-12-07 12:40 UTC).
+
+Upload policy (user, 2026-12-07): the user uploads to YouTube/Instagram himself (YouTube auto-picked a bad cover on a Windsor upload). Upload via Windsor only when he explicitly asks.
 
 Windsor notes: trial = only last 30 days of history; YouTube Analytics fields (views/engaged_views/avg %) come back EMPTY for the first ~2–3 days after upload. Use the Data API fields (video_title, videourl, published_at, video_view_count, video_like_count, video_comment_count) for fresh videos; comments via comment_* fields.
 
@@ -59,4 +63,6 @@ Windsor notes: trial = only last 30 days of history; YouTube Analytics fields (v
 - 2026-12-06 (lifetime counts, Data API): RU Venus 1483 views/20 likes (1.35%), RU Octopus 1274/6 (0.47%), RU Mars 599/13 in ~8 h (2.2%); EN Venus 1276/17 (1.3%), EN Octopus 1249/6 (0.48%), EN Mars 78/2 (stalled). Space facts get ~3x the like rate of the overused octopus fact → keep surprising, less-known facts; space works. EN Mars stalled at <100 views while RU Mars took off — EN hook/first second still weak; EN needs its own strong opener, not a translation.
 - 2026-12-06: no viewer comments yet, only our own pinned questions. Viewers voted nothing yet, but our pinned questions offered "Mars, Jupiter or Saturn" — follow up on it (Jupiter next) to reward commenters later.
 - 2026-12-06 (rendering bug): a starfield shifted with cv2 BORDER_WRAP by the camera yaw left a hard vertical seam in the sky (yaw≈π when looking down −z). Render the sky oversized and crop instead; boost a still ×4 to check dark areas for seams.
-| 6 | 2026-12-07 | Russia vs Pluto — myth-buster, 3D globe (Instagram 1 453 views first) | K_huahLiV0g | AOqBzDqOj38 |
+- 2026-12-07 (Windsor, lifetime counts ~3.5 h after the Pluto upload): RU Pluto myth 817 views / 13 likes (1.6%) — fastest RU start so far (Mars had 599 after 8 h). EN Pluto: 1 view. EN Mars stuck at 226, EN Venus 1 400. The EN channel has stopped getting the initial test wave at all since Mars, while the same videos take off on RU → the EN problem is distribution, not only content. Next: EN needs its own hook/title written for an international audience (not a translation), and ask the user for EN Studio "traffic source"/"viewed vs swiped" screenshots.
+- 2026-12-07: Windsor still returns NO YouTube Analytics rows (views/engaged_views/avg %/subscribers_gained) for any video, even 2 days old — only Data API counters work. Retention must come from the user's Studio screenshots.
+- 2026-12-07: first non-own comment («А?» on RU Pluto) is from "@youtube_Notificatiohs" — an account impersonating YouTube (typical scam that later posts links). Never reply to such accounts; suggest the user hides/removes them.
