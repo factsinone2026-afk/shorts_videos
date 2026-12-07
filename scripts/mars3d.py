@@ -24,6 +24,25 @@ rocks = np.clip((_fbm(44) - 0.62) * 25, 0, 1) ** 2 * 2.5
 HF += (_h3 - 0.5) * 7 + rocks
 HF = HF.astype(np.float32)
 ALB = (0.85 + 0.3 * (_fbm(21) - 0.5)).astype(np.float32)
+_r1 = _fbm(71); _r2 = _fbm(72)
+_ridge = (1 - np.abs(_r1 - 0.5) * 2) ** 3
+HFP = np.maximum(_ridge * 190 * np.clip((_r2 - 0.35) * 2.5, 0, 1) + _h2 * 10, 6 + _h3 * 2.5)  # ice mountains rising from a smooth nitrogen plain
+import cv2 as _cv
+_pl = 6 + _cv.GaussianBlur(_h3, (0, 0), 30) * 3
+_mask = _cv.GaussianBlur(np.clip((_r2 - 0.42) * 3.0, 0, 1), (0, 0), 6) ** 2
+HFP = _pl + (_ridge * 170 + _h2 * 25) * _mask
+HFP = _cv.GaussianBlur(HFP.astype(np.float32), (0, 0), 1.6)
+def _cells():
+    from scipy.spatial import cKDTree
+    r = np.random.default_rng(81); pts = r.random((900, 2)) * N
+    pts = np.concatenate([pts + [dx, dy] for dx in (-N, 0, N) for dy in (-N, 0, N)])
+    yy_, xx_ = np.mgrid[0:N, 0:N]; q = np.stack([xx_.ravel(), yy_.ravel()], 1)
+    d, _ = cKDTree(pts).query(q, k=2); e = (d[:, 1] - d[:, 0]).reshape(N, N)
+    return np.clip(e / 3.0, 0, 1)
+_cell = _cells()
+_plain = np.clip((14 - HFP) / 6, 0, 1)
+ALBP = (ALB * (1 - _plain * (1 - (0.35 + 0.65 * np.clip(_cell * 1.6, 0, 1))) * 0.95) * (1 + 0.12 * _plain) * (0.8 + 0.4 * _fbm(91))).astype(np.float32)
+T2 = np.clip((_fbm(57) - 0.45) * 3.0, 0, 1).astype(np.float32)
 
 @njit(cache=True, fastmath=True)
 def hsample(H, x, z):
@@ -49,6 +68,14 @@ def sky(dx, dy, dz, sx, sy, sz, mode, pal, disk=True):
         sr = 0.05 + 0.26 * hz; sg = 0.04 + 0.13 * hz; sb = 0.06 + 0.08 * hz
         lobe = 1.6 * mu0 ** 60 + 0.45 * mu0 ** 14 + 0.05 * mu0 ** 3
         sr += 0.42 * lobe; sg += 0.62 * lobe; sb += 1.05 * lobe
+    elif pal == 2:  # pluto: black sky, thin blue haze band, tiny bright sun
+        hz = math.exp(-max(y, 0.0) * 22.0); hz2 = math.exp(-max(y, 0.0) * 6.0)
+        r = 0.004 + 0.05 * hz + 0.012 * hz2; g = 0.006 + 0.13 * hz + 0.025 * hz2; b = 0.014 + 0.30 * hz + 0.05 * hz2
+        fw = mu0 ** 6
+        r += 0.10 * hz * fw + 0.25 * mu0 ** 300; g += 0.16 * hz * fw + 0.25 * mu0 ** 300; b += 0.22 * hz * fw + 0.28 * mu0 ** 300
+        if disk and mu > 0.99998:
+            r += 8.0; g += 8.0; b += 8.0
+        return r, g, b
     else:  # earth: blue day, red sunset
         dr = 0.55 * (1 - t) + 0.20 * t; dg = 0.72 * (1 - t) + 0.40 * t; db = 0.95 * (1 - t) + 0.85 * t
         dr += 0.4 * mu0 ** 10; dg += 0.4 * mu0 ** 10; db += 0.35 * mu0 ** 10
@@ -64,7 +91,7 @@ def sky(dx, dy, dz, sx, sy, sz, mode, pal, disk=True):
     return r, g, b
 
 @njit(parallel=True, cache=True, fastmath=True)
-def _render(H, A, w, h, cx, cy, cz, yaw, pitch, fov, sx, sy, sz, mode, pal, out, depth):
+def _render(H, A, T2, w, h, cx, cy, cz, yaw, pitch, fov, sx, sy, sz, mode, pal, out, depth):
     th = math.tan(fov * 0.5); asp = w / h
     cyaw = math.cos(yaw); syaw = math.sin(yaw); cp = math.cos(pitch); sp = math.sin(pitch)
     for j in prange(h):
@@ -95,13 +122,16 @@ def _render(H, A, w, h, cx, cy, cz, yaw, pitch, fov, sx, sy, sz, mode, pal, out,
                 for _ in range(40):
                     qx = x + sx * st; qy = y + sy * st + 0.2; qz = z + sz * st
                     dd = qy - hsample(H, qx, qz)
-                    sh = min(sh, 12.0 * dd / st)
+                    sh = min(sh, (5.0 if pal == 2 else 12.0) * dd / st)
                     if sh < 0: break
                     st += max(dd * 0.5, 0.6 + st * 0.03)
                     if st > 400: break
                 sh = max(0.0, min(1.0, sh))
             alb = A[int((z / WORLD) * N) % N, int((x / WORLD) * N) % N]
             if pal == 0: ar = 0.58 * alb; ag = 0.26 * alb; ab = 0.13 * alb
+            elif pal == 2:
+                th_ = T2[int((z / WORLD) * N) % N, int((x / WORLD) * N) % N]
+                ar = (0.74 * (1 - th_) + 0.55 * th_) * alb; ag = (0.66 * (1 - th_) + 0.30 * th_) * alb; ab = (0.58 * (1 - th_) + 0.19 * th_) * alb
             else: ar = 0.16 * alb; ag = 0.17 * alb; ab = 0.12 * alb
             if mode > 0.5:
                 lr = 1.2 * (1 - mode) + 0.85 * mode; lg = 1.05 * (1 - mode) + 0.80 * mode; lb = 0.9 * (1 - mode) + 0.85 * mode
@@ -109,9 +139,12 @@ def _render(H, A, w, h, cx, cy, cz, yaw, pitch, fov, sx, sy, sz, mode, pal, out,
             else:
                 lr = 1.2; lg = 1.05; lb = 0.9; inten = 1.6 * (1 - mode) + 0.9 * mode
             amb = (0.30 * (1 - mode) + 0.10 * mode) * (0.5 + 0.5 * ny)
+            if pal == 2:
+                lr = 1.0; lg = 0.98; lb = 0.95; inten = 1.5; amb = 0.05 * (0.5 + 0.5 * ny)
             r = ar * (inten * lr * ndl * sh + amb * (skr + 0.3)); g = ag * (inten * lg * ndl * sh + amb * (skg + 0.3)); b = ab * (inten * lb * ndl * sh + amb * (skb + 0.3))
             # aerial perspective
             k = 0.0011 * (1 - mode) + 0.0013 * mode
+            if pal == 2: k = 0.0016
             f = 1 - math.exp(-t * k)
             fr, fg, fb = sky(dx, max(dy, 0.02), dz, sx, sy, sz, mode, pal, False)
             out[j, i, 0] = r * (1 - f) + fr * f; out[j, i, 1] = g * (1 - f) + fg * f; out[j, i, 2] = b * (1 - f) + fb * f
@@ -119,11 +152,12 @@ def _render(H, A, w, h, cx, cy, cz, yaw, pitch, fov, sx, sy, sz, mode, pal, out,
 
 def render(cam, sun_elev, sun_az, mode, pal="mars", w=720, h=1280, fov_deg=62):
     cx, cz, height, yaw, pitch = cam
-    cy = float(hsample(HF, cx, cz)) + height
+    H_ = HFP if pal == "pluto" else HF
+    cy = float(hsample(H_, cx, cz)) + height
     el = math.radians(sun_elev); az = yaw + math.radians(sun_az)
     sx = math.cos(el) * math.sin(az); sy = math.sin(el); sz = math.cos(el) * math.cos(az)
     out = np.zeros((h, w, 3), np.float32); depth = np.zeros((h, w), np.float32)
-    _render(HF, ALB, w, h, cx, cy, cz, yaw, math.radians(pitch), math.radians(fov_deg), sx, sy, sz, float(mode), 0 if pal == "mars" else 1, out, depth)
+    _render(H_, ALBP if pal == "pluto" else ALB, T2, w, h, cx, cy, cz, yaw, math.radians(pitch), math.radians(fov_deg), sx, sy, sz, float(mode), {"mars": 0, "earth": 1, "pluto": 2}[pal], out, depth)
     return out, depth, (sx, sy, sz, cx, cy, cz, yaw, math.radians(pitch), math.radians(fov_deg))
 
 def project(world, cam_info, w, h):
