@@ -87,7 +87,7 @@ def normal(x, y, z):
     return nx / n, ny / n, nz / n
 
 @njit(parallel=True, cache=True, fastmath=True)
-def _render(w, h, px, py, pz, fx, fy, fz, rx, ry, rz, ux, uy, uz, th, t, act, wave, base, gr, gg, gb, out, alpha):
+def _render(w, h, px, py, pz, fx, fy, fz, rx, ry, rz, ux, uy, uz, th, t, act, wave, base, scan, dmg, gr, gg, gb, out, alpha):
     asp = w / h
     for j in prange(h):
         for i in range(w):
@@ -137,16 +137,32 @@ def _render(w, h, px, py, pz, fx, fy, fz, rx, ry, rz, ux, uy, uz, th, t, act, wa
             e = region * (base + 0.9 * wv + 0.9 * spark) + wave * (0.3 * (wv + wv2) + 1.1 * spark)
             e *= (1.0 - 0.75 * g)                    # gyri glow, sulci darker
             r += gr * e * 1.1; gg_ += gg * e * 1.1; b_ += gb * e * 1.1
+            # scanner sweep (top -> bottom): scanned part shows activity heat-map, bright scan line
+            if scan > -5.0:
+                if y > scan:
+                    hv = max(0.0, (sp - 0.42) * 2.6) * (1.0 - 0.6 * g)
+                    hv = min(1.0, hv * (0.8 + 0.2 * math.sin(t * 4 + sp * 30)))
+                    r += 1.6 * hv; gg_ += 1.6 * hv * hv * 0.9 + 0.25 * hv; b_ += 0.15 * hv
+                ln = math.exp(-((y - scan) / 0.028) ** 2)
+                r += 0.6 * ln; gg_ += 2.2 * ln; b_ += 2.0 * ln
+            # damaged area (left speech/temporal region): dark lesion with pulsing red rim
+            if dmg > 0.0:
+                dd = math.sqrt((x - 0.38) ** 2 + (y + 0.02) ** 2 + (z - 0.32) ** 2) / 0.24
+                if dd < 1.25:
+                    core = min(1.0, max(0.0, (1.0 - dd) * 4.0)) * dmg
+                    r = r * (1 - core) + 0.10 * core; gg_ = gg_ * (1 - core) + 0.02 * core; b_ = b_ * (1 - core) + 0.03 * core
+                    ring = math.exp(-((dd - 1.0) / 0.12) ** 2) * dmg * (0.7 + 0.3 * math.sin(t * 6))
+                    r += 2.2 * ring; gg_ += 0.25 * ring; b_ += 0.15 * ring
             out[j, i, 0] = r; out[j, i, 1] = gg_; out[j, i, 2] = b_
             alpha[j, i] = 1.0
 
-def render(t, yaw, pitch, dist=3.0, act=0.0, wave=0.0, w=540, h=960, fov_deg=40, glow=(0.2, 0.95, 0.85), target=(0, 0.0, 0), base=0.05):
+def render(t, yaw, pitch, dist=3.0, act=0.0, wave=0.0, w=540, h=960, fov_deg=40, glow=(0.2, 0.95, 0.85), target=(0, 0.0, 0), base=0.05, scan=-9.0, dmg=0.0):
     cy, sy = math.cos(yaw), math.sin(yaw); cp, sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
     p = np.array([dist * cp * sy, dist * sp, dist * cp * cy]) + np.array(target)
     f = np.array(target, float) - p; f /= np.linalg.norm(f)
     up = np.array([0, 1.0, 0]); r = np.cross(f, up); r /= np.linalg.norm(r); u = np.cross(r, f)
     out = np.zeros((h, w, 3), np.float32); alpha = np.zeros((h, w), np.float32)
-    _render(w, h, *p, *f, *r, *u, math.tan(math.radians(fov_deg) / 2), float(t), float(act), float(wave), float(base), *glow, out, alpha)
+    _render(w, h, *p, *f, *r, *u, math.tan(math.radians(fov_deg) / 2), float(t), float(act), float(wave), float(base), float(scan), float(dmg), *glow, out, alpha)
     return out, alpha
 
 def background(W, H, t, seed=4, n=220, tint=(0.02, 0.05, 0.09)):
