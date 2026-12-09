@@ -107,7 +107,8 @@ def spin(body, ang):
 
 def sphere(img, cx, cy, R, body, view, light, kind="moon", amb=0.012, earthshine=None):
     H, W = img.shape[:2]
-    x0, x1 = max(0, int(cx - R - 3)), min(W, int(cx + R + 4)); y0, y1 = max(0, int(cy - R - 3)), min(H, int(cy + R + 4))
+    pad = 3 if kind == "moon" else int(R * 0.15) + 4      # earth halo extends beyond the disc
+    x0, x1 = max(0, int(cx - R - pad)), min(W, int(cx + R + pad + 1)); y0, y1 = max(0, int(cy - R - pad)), min(H, int(cy + R + pad + 1))
     if x0 >= x1 or y0 >= y1: return
     ys, xs = np.mgrid[y0:y1, x0:x1].astype(np.float32)
     sx = (xs - cx) / R; sy = -(ys - cy) / R; r2 = sx * sx + sy * sy; sz = np.sqrt(np.clip(1 - r2, 0, 1))
