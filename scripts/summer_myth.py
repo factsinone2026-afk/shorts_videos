@@ -41,6 +41,7 @@ LAB = {2: [(860, 1150, "ЯНВАРЬ", "JANUARY", (255, 210, 90)), (215, 1150, "
        3: [(840, 860, "ЗИМА", "WINTER", (150, 200, 255)), (330, 1450, "ЛЕТО", "SUMMER", (255, 190, 80))],
        4: [(700, 600, "23,4°", "23.4°", (255, 255, 255))]}
 NS = len(TXT["ru"])
+MUSIC_STYLE = os.environ.get("MUSIC", "synthwave")
 SR = 44100
 def voices(lang):
     if lang == "ru":
@@ -278,7 +279,7 @@ for lang in ("ru", "en"):
     for d, s_ in zip(ds, clips):
         i = int((t0 + LEAD) * SR); voice[i:i + len(s_)] += s_; t0 += d
     voice = voice[:int(total * SR)]; voice = voice / (np.abs(voice).max() + 1e-6) * 0.95
-    bed = music.make_track(total + 0.1, seed=83, style="space")[:len(voice)]; bed = np.pad(bed, (0, len(voice) - len(bed)))
+    import music2; bed = music2.make(total + 0.1, style=MUSIC_STYLE, seed=83)[:len(voice)]; bed = np.pad(bed, (0, len(voice) - len(bed)))
     env = np.convolve(np.abs(voice), np.ones(4410) / 4410, mode="same")
     duck = 1 - 0.35 * np.clip(env / (env.max() + 1e-6) * 4, 0, 1)
     mix = np.tanh((voice + bed * 0.5 * duck) * 1.1) / np.tanh(1.1) * 0.97 * edge
