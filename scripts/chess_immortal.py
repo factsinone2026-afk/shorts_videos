@@ -24,11 +24,11 @@ fast, mid = 0.30, 0.48
 plan = {}
 for i in range(1, 46): plan[i] = dict(d=fast)
 for i in range(36, 46): plan[i]["d"] = mid
-plan[22].update(d=1.0, badge="?", cap=["Слон", "отдан"])
-plan[35].update(d=2.75, badge="!!", voice="rooks", cap=["Отдаёт", "ОБЕ ЛАДЬИ!"], arrows=[("c5", "g1"), ("b2", "a1")])
-plan[40].update(d=1.85, badge="??", voice="blunder", cap=["Чёрные", "ОШИБАЮТСЯ"])
-plan[43].update(d=2.0, badge="!!", voice="queen", cap=["А теперь", "и ФЕРЗЯ!"], arrows=[("f3", "f6")])
-plan[45].update(d=2.2, badge="#", voice="mate", cap=["Слон ставит", "МАТ!"])
+plan[22].update(d=1.0, cap=["Слон", "отдан"])
+plan[35].update(d=2.75, voice="rooks", cap=["Отдаёт", "ОБЕ ЛАДЬИ!"], arrows=[("c5", "g1"), ("b2", "a1")])
+plan[40].update(d=1.85, voice="blunder", cap=["Чёрные", "ОШИБАЮТСЯ"])
+plan[43].update(d=2.0, voice="queen", cap=["А теперь", "и ФЕРЗЯ!"], arrows=[("f3", "f6")])
+plan[45].update(d=2.2, voice="mate", cap=["Слон ставит", "МАТ!"])
 INTRO = 2.95; END = 4.6
 t = INTRO; starts = {}
 for i in range(1, 46): starts[i] = t; t += plan[i]["d"]
@@ -169,14 +169,43 @@ def arrow(cr, a, b, rgba=(1.0, 0.45, 0.1, 0.88), w=22, prog=1.0):
     cr.move_to(ex, ey); cr.line_to(ex - ux * head + px * head * 0.62, ey - uy * head + py * head * 0.62)
     cr.line_to(ex - ux * head - px * head * 0.62, ey - uy * head - py * head * 0.62); cr.close_path(); cr.fill()
 
-def badge(cr, sqname, kind, s):
-    x, y = sqxy(chess.parse_square(sqname)); cx, cy = x + SQ - 6, y + 6
-    col = {"!!": TEAL, "??": RED, "?": (0.9, 0.55, 0.15), "#": (0.75, 0.1, 0.1)}[kind]
-    r = 34 * s
+CLS = {"brilliant": ((0.11, 0.67, 0.65), "!!", "Блестящий"), "great": ((0.36, 0.55, 0.86), "!", "Замечательный"),
+       "best": ((0.50, 0.73, 0.25), "star", "Лучший"), "excellent": ((0.50, 0.73, 0.25), "thumb", "Отличный"),
+       "good": ((0.55, 0.68, 0.50), "check", "Хороший"), "book": ((0.66, 0.53, 0.40), "book", "Теория"),
+       "inaccuracy": ((0.95, 0.74, 0.22), "?!", "Неточность"), "mistake": ((0.90, 0.53, 0.22), "?", "Ошибка"),
+       "blunder": ((0.79, 0.20, 0.19), "??", "Зевок")}
+def glyph(cr, g, cx, cy, r):
+    cr.set_source_rgb(1, 1, 1)
+    if g == "star":
+        cr.move_to(cx, cy - r * 0.62)
+        for k in range(1, 10):
+            a = -math.pi / 2 + k * math.pi / 5; rr = r * (0.62 if k % 2 == 0 else 0.26)
+            cr.line_to(cx + rr * math.cos(a), cy + rr * math.sin(a))
+        cr.close_path(); cr.fill()
+    elif g == "check":
+        cr.set_line_width(r * 0.2); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_line_join(cairo.LINE_JOIN_ROUND)
+        cr.move_to(cx - r * 0.4, cy + r * 0.02); cr.line_to(cx - r * 0.1, cy + r * 0.32); cr.line_to(cx + r * 0.42, cy - r * 0.3); cr.stroke()
+    elif g == "thumb":
+        rrect(cr, cx - r * 0.5, cy - r * 0.05, r * 0.22, r * 0.55, r * 0.06); cr.fill()
+        cr.move_to(cx - r * 0.22, cy - r * 0.05); cr.line_to(cx - r * 0.02, cy - r * 0.55); cr.curve_to(cx + r * 0.12, cy - r * 0.62, cx + r * 0.2, cy - r * 0.45, cx + r * 0.12, cy - r * 0.15)
+        cr.line_to(cx + r * 0.42, cy - r * 0.15); cr.curve_to(cx + r * 0.58, cy - r * 0.12, cx + r * 0.55, cy + r * 0.05, cx + r * 0.42, cy + r * 0.08)
+        cr.line_to(cx + r * 0.38, cy + r * 0.45); cr.line_to(cx - r * 0.22, cy + r * 0.5); cr.close_path(); cr.fill()
+    elif g == "book":
+        cr.set_line_width(r * 0.12)
+        for sgn in (-1, 1):
+            cr.move_to(cx, cy - r * 0.3); cr.curve_to(cx + sgn * r * 0.2, cy - r * 0.42, cx + sgn * r * 0.4, cy - r * 0.42, cx + sgn * r * 0.5, cy - r * 0.34)
+            cr.line_to(cx + sgn * r * 0.5, cy + r * 0.38); cr.curve_to(cx + sgn * r * 0.4, cy + r * 0.3, cx + sgn * r * 0.2, cy + r * 0.3, cx, cy + r * 0.42); cr.close_path(); cr.fill()
+    else:
+        text(cr, g, cx, cy + r * 0.34, r * (0.95 if len(g) == 1 else 0.82), (1, 1, 1))
+
+def badge(cr, sqname, cls, s, big=1.0):
+    x, y = sqxy(chess.parse_square(sqname)); col, g, _ = CLS[cls]
+    r = 30 * s * big; cx, cy = x + SQ - 8, y + 8
     if r < 1: return
-    cr.arc(cx, cy, r + 4, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.95); cr.fill()
+    cr.arc(cx + 2, cy + 3, r + 3, 0, 2 * math.pi); cr.set_source_rgba(0, 0, 0, 0.35); cr.fill()
+    cr.arc(cx, cy, r + 3, 0, 2 * math.pi); cr.set_source_rgb(1, 1, 1); cr.fill()
     cr.arc(cx, cy, r, 0, 2 * math.pi); cr.set_source_rgb(*col); cr.fill()
-    text(cr, kind, cx, cy + 12 * s, 34 * s, (1, 1, 1))
+    glyph(cr, g, cx, cy, r)
 
 def caption(cr, lines, s, y=392):
     if s <= 0: return
@@ -236,9 +265,10 @@ def draw_game(tt):
         for j, (a, bq) in enumerate(pl["arrows"]):
             pr = ease((tin - 0.35 - j * 0.45) / 0.35)
             if pr > 0: arrow(cr, a, bq, prog=pr)
-    if p and "badge" in pl:
+    if p:
         to = chess.square_name(chess.Move.from_uci(MOVES[p - 1]["uci"]).to_square)
-        badge(cr, to, pl["badge"], back((tin - 0.15) / 0.3))
+        big = 1.25 if "cap" in pl else 1.0
+        badge(cr, to, MOVES[p - 1]["cls"], back((tin - anim * 0.7) / 0.14), big)
     if p and "cap" in pl:
         fade = 1.0 if tin < pl["d"] - 0.2 else max(0, (pl["d"] - tin) / 0.2)
         caption(cr, pl["cap"], min(ease((tin - 0.1) / 0.25), fade))
@@ -252,11 +282,17 @@ def draw_game(tt):
     text(cr, lab, BARX + BARW / 2, BY + BS - 12 if white_adv else BY + 26, 17 if len(lab) > 3 else 20,
          (0.15, 0.15, 0.15) if white_adv else (0.95, 0.95, 0.95))
     # move ticker (top-right, near top name)
+    yy = None
     if p:
         san = MOVES[p - 1]["san"]; num = (p + 1) // 2
         ru = san.replace("K", "Кр").replace("Q", "Ф").replace("R", "Л").replace("B", "С").replace("N", "К")
         lbl = f"{num}. {ru}" if p % 2 else f"{num}... {ru}"
-        text(cr, lbl, BX + BS, TOP_Y if p % 2 == 0 else BOT_Y + 46, 38, (1, 1, 1) if p % 2 == 0 else GOLD, anchor="r")
+        col, _, name = CLS[MOVES[p - 1]["cls"]]
+        yy = TOP_Y + 46 if p % 2 == 0 else BOT_Y + 46
+        if p % 2 == 0 and "cap" in pl: yy = None
+    if p and yy is not None:
+        wl = text(cr, name, BX + BS, yy, 34, col, anchor="r")
+        text(cr, lbl + "  ·", BX + BS - wl - 10, yy, 34, (1, 1, 1) if p % 2 == 0 else GOLD, anchor="r")
     # given-away tally under Anderssen
     lost = [v for kk, v in LOST.items() if kk <= p]
     if lost:
