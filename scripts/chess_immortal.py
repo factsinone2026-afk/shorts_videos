@@ -1,0 +1,357 @@
+#!/usr/bin/env python3
+"""Chess Short renderer (2D, "Hikaru" style) — Immortal Game (Anderssen–Kieseritzky, 1851).
+Usage: python3 chess_immortal.py WORKDIR   (WORKDIR has moves.json, p_anderssen.png, p_kieser.png, voice/*.wav)
+PREVIEW=1 renders a few stills only."""
+import os, sys, json, math, subprocess
+import numpy as np, cv2, cairocffi as cairo, cairosvg, chess, chess.svg
+
+W, H, FPS = 1080, 1920, 30
+WD = sys.argv[1]
+MOVES = json.load(open(os.path.join(WD, "moves.json")))
+PREVIEW = os.environ.get("PREVIEW")
+
+# ---------- layout ----------
+SQ = 110; BX, BY = 132, 470; BS = SQ * 8          # board 880 px
+BARX, BARW = 78, 36                                  # engine bar
+LIGHT, DARK = (0xEB/255, 0xEC/255, 0xD0/255), (0x77/255, 0x95/255, 0x56/255)
+HL = (0.96, 0.96, 0.41, 0.55)
+GOLD = (1.0, 0.80, 0.35); TEAL = (0.11, 0.67, 0.65); RED = (0.86, 0.22, 0.20)
+FONT = "Montserrat"
+
+# ---------- timeline ----------
+# per-ply duration, plus optional pause info
+fast, mid = 0.30, 0.48
+plan = {}
+for i in range(1, 46): plan[i] = dict(d=fast)
+for i in range(36, 46): plan[i]["d"] = mid
+plan[22].update(d=1.0, badge="?", cap=["Слон", "отдан"])
+plan[35].update(d=2.75, badge="!!", voice="rooks", cap=["Отдаёт", "ОБЕ ЛАДЬИ!"], arrows=[("c5", "g1"), ("b2", "a1")])
+plan[40].update(d=1.85, badge="??", voice="blunder", cap=["Чёрные", "ОШИБАЮТСЯ"])
+plan[43].update(d=2.0, badge="!!", voice="queen", cap=["А теперь", "и ФЕРЗЯ!"], arrows=[("f3", "f6")])
+plan[45].update(d=2.2, badge="#", voice="mate", cap=["Слон ставит", "МАТ!"])
+INTRO = 2.95; END = 4.6
+t = INTRO; starts = {}
+for i in range(1, 46): starts[i] = t; t += plan[i]["d"]
+END0 = t; TOTAL = END0 + END
+LOST = {22: "B", 36: "R", 38: "R", 44: "Q"}           # white pieces given away
+
+# ---------- assets ----------
+def svg_piece(sym, size):
+    png = cairosvg.svg2png(bytestring=chess.svg.piece(chess.Piece.from_symbol(sym)).encode(), output_width=size, output_height=size)
+    arr = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_UNCHANGED)
+    return arr
+def to_surface(bgra):
+    a = np.ascontiguousarray(bgra.astype(np.float32))
+    al = a[..., 3:4] / 255.0; a[..., :3] *= al                 # premultiply
+    a = np.ascontiguousarray(a.astype(np.uint8))
+    s = cairo.ImageSurface.create_for_data(memoryview(a.reshape(-1)), cairo.FORMAT_ARGB32, a.shape[1], a.shape[0], a.shape[1] * 4)
+    s._keep = a; return s
+PIECES = {s: to_surface(svg_piece(s, SQ)) for s in "PNBRQKpnbrqk"}
+ICONS = {s: to_surface(svg_piece(s, 64)) for s in "BRQ"}
+def load_portrait(name, w, h):
+    im = cv2.imread(os.path.join(WD, name), cv2.IMREAD_UNCHANGED); return cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA)
+
+def sqxy(sq):
+    f, r = chess.square_file(sq), chess.square_rank(sq)
+    return BX + f * SQ, BY + (7 - r) * SQ
+def center(name):
+    x, y = sqxy(chess.parse_square(name)); return x + SQ / 2, y + SQ / 2
+
+def ease(x): x = min(max(x, 0.0), 1.0); return x * x * (3 - 2 * x)
+def back(x):
+    x = min(max(x, 0.0), 1.0); c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
+
+def text(cr, s, x, y, size, rgb=(1, 1, 1), anchor="c", weight=cairo.FONT_WEIGHT_BOLD, alpha=1.0):
+    cr.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, weight); cr.set_font_size(size)
+    e = cr.text_extents(s); w = e[4]
+    xx = x - w / 2 if anchor == "c" else (x - w if anchor == "r" else x)
+    cr.move_to(xx, y); cr.set_source_rgba(*rgb, alpha); cr.show_text(s); return w
+def text_w(cr, s, size):
+    cr.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(size); return cr.text_extents(s)[4]
+def rrect(cr, x, y, w, h, r):
+    cr.new_sub_path(); cr.arc(x + w - r, y + r, r, -math.pi / 2, 0); cr.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    cr.arc(x + r, y + h - r, r, math.pi / 2, math.pi); cr.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); cr.close_path()
+
+def glow_text_layer(lines):
+    """lines: list of (string, x, y, size, rgb). Returns BGRA numpy with soft glow (drawn once)."""
+    arr = np.zeros((H, W, 4), np.uint8)
+    s = cairo.ImageSurface.create_for_data(memoryview(arr.reshape(-1)), cairo.FORMAT_ARGB32, W, H, W * 4); cr = cairo.Context(s)
+    for (st, x, y, size, rgb) in lines: text(cr, st, x, y, size, rgb)
+    s.flush()
+    small = cv2.resize(arr, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+    g = cv2.GaussianBlur(small, (0, 0), 6); g = cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR)
+    out = cv2.add(cv2.addWeighted(g, 1.6, g, 0, 0), arr); return out
+
+def over(dst, src):  # premultiplied BGRA over BGR(A)
+    a = src[..., 3:4].astype(np.uint16)
+    dst[..., :3] = ((dst[..., :3].astype(np.uint16) * (255 - a)) // 255 + src[..., :3]).clip(0, 255).astype(np.uint8)
+
+# ---------- static backgrounds ----------
+def vignette_bg(c1=(16, 14, 12), c2=(4, 4, 5)):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    d = np.sqrt(((xx - W / 2) / W) ** 2 + ((yy - H * 0.45) / H) ** 2) * 1.9
+    d = np.clip(d, 0, 1)[..., None]
+    bg = (np.array(c1) * (1 - d) + np.array(c2) * d).astype(np.uint8)
+    return np.dstack([bg, np.full((H, W), 255, np.uint8)])
+
+def circle_portrait(img, d):
+    im = cv2.resize(img, (d, int(d * img.shape[0] / img.shape[1])), interpolation=cv2.INTER_AREA)
+    off = int(im.shape[0] * 0.10); im = im[off:off + d]
+    m = np.zeros((d, d), np.float32); cv2.circle(m, (d // 2, d // 2), d // 2 - 3, 1, -1, cv2.LINE_AA)
+    out = im.copy(); out[..., 3] = (m * 255).astype(np.uint8); out[..., :3] = (out[..., :3] * m[..., None]).astype(np.uint8)
+    return out
+
+P_A = cv2.imread(os.path.join(WD, "p_anderssen.png"), cv2.IMREAD_UNCHANGED)
+P_K = cv2.imread(os.path.join(WD, "p_kieser.png"), cv2.IMREAD_UNCHANGED)
+
+TOP_Y, BOT_Y = 262, 1452  # baseline of names
+def game_static():
+    bg = vignette_bg()
+    # names with glow
+    layer = glow_text_layer([("КИЗЕРИЦКИЙ", 262, TOP_Y, 66, (0.92, 0.92, 0.95)),
+                             ("АНДЕРСЕН", 262, BOT_Y, 66, GOLD)])
+    # anchor names left-aligned: re-render left aligned
+    arr = np.zeros((H, W, 4), np.uint8)
+    s = cairo.ImageSurface.create_for_data(memoryview(arr.reshape(-1)), cairo.FORMAT_ARGB32, W, H, W * 4); cr = cairo.Context(s)
+    text(cr, "КИЗЕРИЦКИЙ", 262, TOP_Y, 66, (0.93, 0.93, 0.96), anchor="l")
+    text(cr, "ЧЁРНЫЕ", 264, TOP_Y + 46, 30, (0.6, 0.6, 0.64), anchor="l")
+    text(cr, "АНДЕРСЕН", 262, BOT_Y, 66, GOLD, anchor="l")
+    text(cr, "БЕЛЫЕ", 264, BOT_Y + 46, 30, (0.75, 0.66, 0.45), anchor="l")
+    # board
+    for f in range(8):
+        for r in range(8):
+            cr.rectangle(BX + f * SQ, BY + r * SQ, SQ, SQ); cr.set_source_rgb(*(LIGHT if (f + r) % 2 == 0 else DARK)); cr.fill()
+    # coordinates (inside squares like chess.com)
+    for i in range(8):
+        col = DARK if i % 2 == 0 else LIGHT
+        text(cr, str(8 - i), BX + 6, BY + i * SQ + 26, 22, DARK if i % 2 else LIGHT, anchor="l")
+        text(cr, "abcdefgh"[i], BX + i * SQ + SQ - 8, BY + BS - 8, 22, LIGHT if i % 2 == 0 else DARK, anchor="r")
+    # board frame shadow line
+    cr.rectangle(BX - 2, BY - 2, BS + 4, BS + 4); cr.set_source_rgba(0, 0, 0, 0.6); cr.set_line_width(3); cr.stroke()
+    s.flush()
+    small = cv2.resize(arr, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+    g = cv2.GaussianBlur(small, (0, 0), 5); g = cv2.resize(g, (W, H)); g[BY - 10:BY + BS + 10, BX - 10:BX + BS + 10] = 0
+    over(bg, cv2.addWeighted(g, 0.9, g, 0, 0)); over(bg, arr)
+    # portraits as circles with gold ring
+    for img, y in ((P_K, TOP_Y - 86), (P_A, BOT_Y - 86)):
+        c = circle_portrait(img, 132); x = 112
+        cv2.circle(bg, (x + 66, y + 66), 70, (60, 170, 225), 4, cv2.LINE_AA)
+        roi = bg[y:y + 132, x:x + 132]; over(roi, c)
+    return bg
+
+def intro_static():
+    bg = vignette_bg((22, 18, 14), (4, 4, 5))
+    return bg
+
+# ---------- dynamic drawing ----------
+def board_after(ply):
+    b = chess.Board()
+    for m in MOVES[:ply]: b.push_uci(m["uci"])
+    return b
+BOARDS = [board_after(i) for i in range(46)]
+
+def eval_frac(ev):
+    if abs(ev) >= 9000: return 1.0 if ev > 0 else 0.0
+    return 0.5 + 0.5 * math.tanh(ev / 450.0)
+def eval_label(ev, white_to_move_done):
+    if abs(ev) >= 9000:
+        n = 10000 - abs(ev); return "M" + str(n) if n > 0 else "1-0"
+    return f"{ev / 100:+.1f}".replace("+0.0", "0.0")
+
+def arrow(cr, a, b, rgba=(1.0, 0.45, 0.1, 0.88), w=22, prog=1.0):
+    (x1, y1), (x2, y2) = center(a), center(b)
+    dx, dy = x2 - x1, y2 - y1; L = math.hypot(dx, dy); ux, uy = dx / L, dy / L
+    L2 = L * prog; ex, ey = x1 + ux * L2, y1 + uy * L2
+    head = 46
+    cr.set_source_rgba(*rgba); cr.set_line_width(w); cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    cr.move_to(x1 + ux * 20, y1 + uy * 20); cr.line_to(ex - ux * head * 0.8, ey - uy * head * 0.8); cr.stroke()
+    px, py = -uy, ux
+    cr.move_to(ex, ey); cr.line_to(ex - ux * head + px * head * 0.62, ey - uy * head + py * head * 0.62)
+    cr.line_to(ex - ux * head - px * head * 0.62, ey - uy * head - py * head * 0.62); cr.close_path(); cr.fill()
+
+def badge(cr, sqname, kind, s):
+    x, y = sqxy(chess.parse_square(sqname)); cx, cy = x + SQ - 6, y + 6
+    col = {"!!": TEAL, "??": RED, "?": (0.9, 0.55, 0.15), "#": (0.75, 0.1, 0.1)}[kind]
+    r = 34 * s
+    if r < 1: return
+    cr.arc(cx, cy, r + 4, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.95); cr.fill()
+    cr.arc(cx, cy, r, 0, 2 * math.pi); cr.set_source_rgb(*col); cr.fill()
+    text(cr, kind, cx, cy + 12 * s, 34 * s, (1, 1, 1))
+
+def caption(cr, lines, s, y=392):
+    if s <= 0: return
+    a, b = lines; sz1, sz2 = 44, 64
+    w = max(text_w(cr, a, sz1), text_w(cr, b, sz2)) + 70
+    cx = W / 2; sc = 0.85 + 0.15 * back(s)
+    cr.save(); cr.translate(cx, y); cr.scale(sc, sc)
+    rrect(cr, -w / 2, -80, w, 142, 34); cr.set_source_rgba(0.08, 0.08, 0.1, 0.92 * min(1, s * 2)); cr.fill_preserve()
+    cr.set_source_rgba(*GOLD, 0.9 * min(1, s * 2)); cr.set_line_width(3); cr.stroke()
+    text(cr, a, 0, -30, sz1, (0.85, 0.85, 0.88), alpha=min(1, s * 2))
+    text(cr, b, 0, 42, sz2, GOLD, alpha=min(1, s * 2))
+    cr.restore()
+
+def find_king(b, color): return b.king(color)
+
+GAME_BG = game_static()
+
+def ply_at(tt):
+    cur = 0
+    for i in range(1, 46):
+        if tt >= starts[i]: cur = i
+    return cur
+
+def draw_game(tt):
+    img = GAME_BG.copy()
+    s = cairo.ImageSurface.create_for_data(memoryview(img.reshape(-1)), cairo.FORMAT_ARGB32, W, H, W * 4); cr = cairo.Context(s)
+    p = ply_at(tt); tin = tt - starts[p] if p else tt - INTRO
+    anim = min(0.18, plan[p]["d"] * 0.6) if p else 0.18
+    k = ease(tin / anim) if p else 1.0
+    b0, b1 = BOARDS[max(p - 1, 0)], BOARDS[p]
+    # last move highlight
+    if p:
+        mv = chess.Move.from_uci(MOVES[p - 1]["uci"])
+        for sq in (mv.from_square, mv.to_square):
+            x, y = sqxy(sq); cr.rectangle(x, y, SQ, SQ); cr.set_source_rgba(*HL); cr.fill()
+    # check / mate glow on king
+    if p and b1.is_check():
+        ks = b1.king(b1.turn); x, y = sqxy(ks)
+        g = cairo.RadialGradient(x + SQ / 2, y + SQ / 2, 5, x + SQ / 2, y + SQ / 2, SQ * 0.75)
+        g.add_color_stop_rgba(0, 1, 0.1, 0.1, 0.95); g.add_color_stop_rgba(1, 1, 0.1, 0.1, 0)
+        cr.rectangle(x, y, SQ, SQ); cr.set_source(g); cr.fill()
+    # pieces
+    moving = None
+    if p and k < 1:
+        mv = chess.Move.from_uci(MOVES[p - 1]["uci"]); moving = mv
+    base = b0 if (moving is not None) else b1
+    for sq, pc in base.piece_map().items():
+        if moving is not None and sq == moving.from_square: continue
+        if moving is not None and b0.is_castling(moving): pass
+        x, y = sqxy(sq); cr.set_source_surface(PIECES[pc.symbol()], x, y); cr.paint()
+    if moving is not None:
+        pc = b0.piece_at(moving.from_square); x0, y0 = sqxy(moving.from_square); x1, y1 = sqxy(moving.to_square)
+        cr.set_source_surface(PIECES[pc.symbol()], x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); cr.paint()
+    # arrows / badge / caption for pauses
+    pl = plan.get(p, {})
+    if p and "arrows" in pl:
+        for j, (a, bq) in enumerate(pl["arrows"]):
+            pr = ease((tin - 0.35 - j * 0.45) / 0.35)
+            if pr > 0: arrow(cr, a, bq, prog=pr)
+    if p and "badge" in pl:
+        to = chess.square_name(chess.Move.from_uci(MOVES[p - 1]["uci"]).to_square)
+        badge(cr, to, pl["badge"], back((tin - 0.15) / 0.3))
+    if p and "cap" in pl:
+        fade = 1.0 if tin < pl["d"] - 0.2 else max(0, (pl["d"] - tin) / 0.2)
+        caption(cr, pl["cap"], min(ease((tin - 0.1) / 0.25), fade))
+    # engine bar
+    evs = [0] + [m["ev"] for m in MOVES]
+    target = eval_frac(evs[p]); prev = eval_frac(evs[max(p - 1, 0)])
+    fr = prev + (target - prev) * ease(tin / 0.35)
+    cr.rectangle(BARX, BY, BARW, BS); cr.set_source_rgb(0.25, 0.24, 0.23); cr.fill()
+    wh = BS * fr; cr.rectangle(BARX, BY + BS - wh, BARW, wh); cr.set_source_rgb(0.97, 0.97, 0.96); cr.fill()
+    lab = eval_label(evs[p], True); white_adv = evs[p] >= 0
+    text(cr, lab, BARX + BARW / 2, BY + BS - 12 if white_adv else BY + 26, 17 if len(lab) > 3 else 20,
+         (0.15, 0.15, 0.15) if white_adv else (0.95, 0.95, 0.95))
+    # move ticker (top-right, near top name)
+    if p:
+        san = MOVES[p - 1]["san"]; num = (p + 1) // 2
+        ru = san.replace("K", "Кр").replace("Q", "Ф").replace("R", "Л").replace("B", "С").replace("N", "К")
+        lbl = f"{num}. {ru}" if p % 2 else f"{num}... {ru}"
+        text(cr, lbl, BX + BS, TOP_Y if p % 2 == 0 else BOT_Y + 46, 38, (1, 1, 1) if p % 2 == 0 else GOLD, anchor="r")
+    # given-away tally under Anderssen
+    lost = [v for kk, v in LOST.items() if kk <= p]
+    if lost:
+        x = BX + BS; y = BOT_Y - 64
+        for j, sym in enumerate(reversed(lost)):
+            kk = sorted(kk for kk in LOST if kk <= p)[len(lost) - 1 - j]
+            sc = back((tt - starts[kk] - 0.1) / 0.35)
+            if sc <= 0: continue
+            cx = x - 34 - j * 62
+            cr.save(); cr.translate(cx, y); cr.scale(sc, sc); cr.set_source_surface(ICONS[sym], -32, -32); cr.paint(); cr.restore()
+        text(cr, "ОТДАЛ:", x - 34 - len(lost) * 62 - 8, y + 12, 28, (0.9, 0.45, 0.4), anchor="r")
+    s.flush(); return img
+
+INTRO_BG = intro_static()
+def draw_intro(tt):
+    img = INTRO_BG.copy()
+    k = 0.55 + 0.45 * ease(tt / 0.45)   # first frame already readable (it is the cover)
+    # portraits slide in + slow zoom
+    z = 1.0 + 0.04 * tt
+    pw, ph = int(430 * z), int(560 * z)
+    for img_p, cx, dirn in ((P_A, 300, -1), (P_K, 780, 1)):
+        p = cv2.resize(img_p, (pw, ph), interpolation=cv2.INTER_AREA)
+        x = int(cx - pw / 2 + dirn * (1 - k) * 260); y = int(560 - ph / 2)
+        x0, y0 = max(x, 0), max(y, 0); x1, y1 = min(x + pw, W), min(y + ph, H)
+        if x1 > x0:
+            sub = p[y0 - y:y1 - y, x0 - x:x1 - x].astype(np.float32); a = sub[..., 3:4] / 255
+            roi = img[y0:y1, x0:x1, :3].astype(np.float32)
+            img[y0:y1, x0:x1, :3] = (roi * (1 - a) + sub[..., :3] * a).astype(np.uint8)
+    s = cairo.ImageSurface.create_for_data(memoryview(img.reshape(-1)), cairo.FORMAT_ARGB32, W, H, W * 4); cr = cairo.Context(s)
+    text(cr, "БЕССМЕРТНАЯ ПАРТИЯ", W / 2, 230, 74, GOLD)
+    # VS
+    vs = 0.6 + 0.4 * back(tt / 0.4)
+    if vs > 0:
+        cr.save(); cr.translate(W / 2, 600); cr.scale(vs, vs)
+        cr.arc(0, 0, 62, 0, 2 * math.pi); cr.set_source_rgb(0.75, 0.12, 0.1); cr.fill()
+        text(cr, "VS", 0, 18, 52, (1, 1, 1)); cr.restore()
+    a2 = 1.0
+    text(cr, "Адольф", 300, 905, 36, (0.8, 0.8, 0.82), alpha=a2); text(cr, "АНДЕРСЕН", 300, 958, 52, GOLD, alpha=a2)
+    text(cr, "Лионель", 780, 905, 36, (0.8, 0.8, 0.82), alpha=a2); text(cr, "КИЗЕРИЦКИЙ", 780, 958, 52, (0.93, 0.93, 0.96), alpha=a2)
+    # hook
+    h = back(0.45 + tt / 0.5)
+    if h > 0:
+        cr.save(); cr.translate(W / 2, 1130); cr.scale(0.9 + 0.1 * h, 0.9 + 0.1 * h)
+        rrect(cr, -470, -82, 940, 250, 36); cr.set_source_rgba(0.06, 0.06, 0.07, 0.9); cr.fill_preserve()
+        cr.set_source_rgba(*GOLD, 0.9); cr.set_line_width(3); cr.stroke()
+        text(cr, "Отдал ФЕРЗЯ и ДВЕ ЛАДЬИ", 0, 0, 58, (1, 1, 1))
+        text(cr, "и победил?!", 0, 100, 78, GOLD)
+        cr.restore()
+    text(cr, "Товарищеская партия  ·  Лондон, 1851", W / 2, 1380, 34, (0.72, 0.7, 0.66), alpha=a2)
+    s.flush()
+    # crossfade into the game at the end of intro
+    if tt > INTRO - 0.3:
+        f = ease((tt - (INTRO - 0.3)) / 0.3); g = draw_game(INTRO)
+        img = cv2.addWeighted(img, 1 - f, g, f, 0)
+    return img
+
+def draw_end(tt):
+    base = draw_game(END0 - 0.001)
+    k = ease(tt / 0.4)
+    dark = (base.astype(np.float32) * (1 - 0.84 * k)).astype(np.uint8)
+    s = cairo.ImageSurface.create_for_data(memoryview(dark.reshape(-1)), cairo.FORMAT_ARGB32, W, H, W * 4); cr = cairo.Context(s)
+    text(cr, "БЕССМЕРТНАЯ ПАРТИЯ", W / 2, 560, 70, GOLD, alpha=k)
+    text(cr, "Андерсен отдал", W / 2, 700, 50, (1, 1, 1), alpha=k)
+    for j, sym in enumerate("RRBQ"):
+        sc = back((tt - 0.3 - j * 0.15) / 0.35)
+        if sc > 0:
+            cr.save(); cr.translate(W / 2 + (j - 1.5) * 150, 820); cr.scale(1.9 * sc, 1.9 * sc)
+            cr.set_source_surface(ICONS[sym], -32, -32); cr.paint(); cr.restore()
+    text(cr, "и поставил мат", W / 2, 1000, 50, (1, 1, 1), alpha=ease((tt - 0.9) / 0.4))
+    q = back((tt - 1.3) / 0.4)
+    if q > 0:
+        cr.save(); cr.translate(W / 2, 1200); cr.scale(q, q)
+        rrect(cr, -440, -70, 880, 150, 34); cr.set_source_rgba(0.08, 0.08, 0.1, 0.95); cr.fill_preserve()
+        cr.set_source_rgba(*GOLD, 0.9); cr.set_line_width(3); cr.stroke()
+        text(cr, "А ты нашёл бы", 0, -12, 46, (0.85, 0.85, 0.88)); text(cr, "такой мат?  ↓", 0, 52, 56, GOLD)
+        cr.restore()
+    s.flush(); return dark
+
+def frame(tt):
+    if tt < INTRO: return draw_intro(tt)
+    if tt < END0: return draw_game(tt)
+    return draw_end(tt - END0)
+
+if __name__ == "__main__":
+    out = os.path.join(WD, "out"); os.makedirs(out, exist_ok=True)
+    json.dump(dict(INTRO=INTRO, END0=END0, TOTAL=TOTAL, starts=starts, plan={k: v for k, v in plan.items()}),
+              open(os.path.join(out, "timeline.json"), "w"), ensure_ascii=False, default=str)
+    if PREVIEW:
+        ts = [float(x) for x in PREVIEW.split(",")] if "," in PREVIEW else [1.4, starts[35] + 1.6, starts[43] + 1.2, starts[45] + 1.5, END0 + 3.5]
+        ims = [cv2.resize(frame(x)[..., :3], (360, 640), interpolation=cv2.INTER_AREA) for x in ts]
+        cv2.imwrite(os.path.join(out, "preview.jpg"), np.hstack(ims)); print("preview", ts); sys.exit()
+    n = int(round(TOTAL * FPS))
+    p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", os.path.join(out, "video.mp4")], stdin=subprocess.PIPE)
+    for i in range(n):
+        p.stdin.write(frame(i / FPS).tobytes())
+        if i % 150 == 0: print("frames", i, "/", n, flush=True)
+    p.stdin.close(); p.wait(); print("done", TOTAL)
