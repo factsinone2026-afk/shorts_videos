@@ -23,6 +23,9 @@ FONT = "Montserrat"
 # ---------- timeline ----------
 # per-ply duration, plus optional pause info
 CFG = json.load(open(os.path.join(WD, "cfg.json")))
+LANG = CFG.get("lang", "ru")
+CLS_EN = {"brilliant": "Brilliant", "great": "Great", "best": "Best", "excellent": "Excellent", "good": "Good", "book": "Book",
+          "inaccuracy": "Inaccuracy", "mistake": "Mistake", "blunder": "Blunder", "miss": "Miss"}
 N = len(MOVES)
 plan = {i: dict(d=CFG.get("default_d", 0.34)) for i in range(1, N + 1)}
 for a, b, d in CFG.get("ranges", []):
@@ -308,9 +311,10 @@ def draw_game(tt):
     yy = None
     if p:
         san = MOVES[p - 1]["san"]; num = (p + 1) // 2
-        ru = san.replace("K", "Кр").replace("Q", "Ф").replace("R", "Л").replace("B", "С").replace("N", "К")
+        ru = san.replace("K", "Кр").replace("Q", "Ф").replace("R", "Л").replace("B", "С").replace("N", "К") if LANG == "ru" else san
         lbl = f"{num}. {ru}" if p % 2 else f"{num}... {ru}"
         col, _, name = CLS[MOVES[p - 1]["cls"]]
+        if LANG != "ru": name = CLS_EN.get(MOVES[p - 1]["cls"], name)
         yy = TOP_Y + 46 if p % 2 == 0 else BOT_Y + 46
         if p % 2 == 0 and "cap" in pl: yy = None
     if p and yy is not None:
@@ -328,7 +332,7 @@ def draw_game(tt):
             cr.save(); cr.translate(cx, y); cr.scale(sc, sc)
             if sym.islower(): cr.arc(0, 0, 30, 0, 2 * math.pi); cr.set_source_rgba(0.86, 0.86, 0.9, 0.9); cr.fill()
             cr.set_source_surface(ICONS[sym], -32, -32); cr.paint(); cr.restore()
-        text(cr, "ОТДАЛ:", x - 34 - len(lost) * 62 - 8, y + 12, 28, (0.9, 0.45, 0.4), anchor="r")
+        text(cr, "ОТДАЛ:" if LANG == "ru" else "GAVE UP:", x - 34 - len(lost) * 62 - 8, y + 12, 28, (0.9, 0.45, 0.4), anchor="r")
     s.flush(); return img
 
 def plate(cr, l1, l2, y, sc=1.0, a=1.0, s1=64, s2=76, col2=GOLD):
@@ -398,7 +402,7 @@ def draw_end(tt):
     dark = (base.astype(np.float32) * (1 - 0.84 * k)).astype(np.uint8)
     s = cairo.ImageSurface.create_for_data(memoryview(dark.reshape(-1)), cairo.FORMAT_ARGB32, W, H, W * 4); cr = cairo.Context(s)
     text(cr, E["title"], W / 2, 560, 74 if len(E["title"]) < 17 else 58, GOLD, alpha=k)
-    text(cr, E["line1"], W / 2, 690, 50, (1, 1, 1), alpha=k)
+    text(cr, E["line1"], W / 2, 690, min(50, int(1750 / max(1, len(E["line1"])))), (1, 1, 1), alpha=k)
     icons = E.get("icons", "")
     for j, sym in enumerate(icons):
         sc = back((tt - 0.3 - j * 0.15) / 0.35)
@@ -407,7 +411,7 @@ def draw_end(tt):
             if sym.islower(): cr.arc(0, 0, 31, 0, 2 * math.pi); cr.set_source_rgba(0.86, 0.86, 0.9, 0.92); cr.fill()
             cr.set_source_surface(ICONS[sym], -32, -32); cr.paint(); cr.restore()
     y2 = 1000 if icons else 800
-    text(cr, E["line2"], W / 2, y2, 48, (1, 1, 1), alpha=ease((tt - 0.7) / 0.4))
+    text(cr, E["line2"], W / 2, y2, min(48, int(1750 / max(1, len(E["line2"])))), (1, 1, 1), alpha=ease((tt - 0.7) / 0.4))
     if E.get("line3"): text(cr, E["line3"], W / 2, y2 + 70, min(40, int(1650 / len(E["line3"]))), (0.8, 0.8, 0.85), alpha=ease((tt - 0.9) / 0.4))
     q = back((tt - 1.1) / 0.4)
     if q > 0.02:
@@ -420,7 +424,7 @@ def draw_end(tt):
     if sb > 0.02:
         cr.save(); cr.translate(W / 2, 1360); cr.scale(sb, sb)
         rrect(cr, -250, -42, 500, 84, 42); cr.set_source_rgb(0.80, 0.12, 0.10); cr.fill()
-        text(cr, "ПОДПИШИСЬ", 0, 14, 40, (1, 1, 1)); cr.restore()
+        text(cr, "ПОДПИШИСЬ" if LANG == "ru" else "SUBSCRIBE", 0, 14, 40, (1, 1, 1)); cr.restore()
     s.flush(); return dark
 
 def frame(tt):

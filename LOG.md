@@ -113,3 +113,8 @@ Windsor notes: trial = only last 30 days of history; YouTube Analytics fields (v
 - №7 Партия века Byrne — Fischer 1956 (brilliant, 38 s, pulse; 11...Na4 and 17...Be6 marked !! manually) videos/Chess_Fischer_RU.mp4
 - Voice lesson: Ruslan/ASR struggle with «ферзь» at phrase start — rephrase.
 - All AWAITING APPROVAL.
+
+## Chess EN channel (new) — 2026-12-12 night
+- chess_story.py: "lang":"en" in cfg (SAN ticker, English move classes, GAVE UP / SUBSCRIBE); chess_voice.py uses Kokoro Michael for en.
+- №1 Sindarov–Gukesh WCh 2026 game 13 (69 moves, ½–½, Sindarov champion 7½–5½). PGN: ramachess.com game-13 page, cross-checked with ferz.co (42–51), chess.com/lichess key moves. Hook = position after 54...d1=Q. Classes 55.Nxg5+ (mistake), 56...Qe4+ (mistake, missed 56...Bf8!!), 59.h4 (!!), 66.f4 (!) set manually per chess.com/lichess (engine depth 13 too shallow). videos/Chess_Sindarov_EN.mp4 (42.6 s).
+- №2 Game of the Century EN videos/Chess_Fischer_EN.mp4; №3 Deep Blue EN videos/Chess_DeepBlue_EN.mp4. AWAITING APPROVAL.

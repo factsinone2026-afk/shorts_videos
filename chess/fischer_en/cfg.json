@@ -1,0 +1,212 @@
+{
+ "names": {
+  "top": "BOBBY FISCHER",
+  "top_sub": "AGE 13",
+  "bot": "DONALD BYRNE",
+  "bot_sub": "TOP-10 IN THE US",
+  "hero": "top",
+  "av_top": "k",
+  "av_top_bg": [
+   0.45,
+   0.36,
+   0.18
+  ],
+  "av_bot": "K",
+  "av_bot_bg": [
+   0.3,
+   0.31,
+   0.34
+  ]
+ },
+ "header": [
+  "GAME OF THE CENTURY",
+  "New York, 1956"
+ ],
+ "intro": 3.4,
+ "hook": {
+  "ply": 33,
+  "glow": "b6",
+  "glow_rgb": [
+   1.0,
+   0.25,
+   0.2
+  ],
+  "arrows": [
+   [
+    "c5",
+    "b6",
+    "red"
+   ],
+   [
+    "g4",
+    "e6",
+    "orange"
+   ]
+  ],
+  "plate": [
+   "HE'S 13",
+   "and he hangs his queen"
+  ],
+  "plate_y": 0.8
+ },
+ "default_d": 0.2,
+ "ranges": [
+  [
+   21,
+   33,
+   0.3
+  ],
+  [
+   36,
+   45,
+   0.42
+  ]
+ ],
+ "plan": {
+  "22": {
+   "d": 1.6,
+   "voice": "knight",
+   "cap": [
+    "First —",
+    "A KNIGHT SAC"
+   ]
+  },
+  "33": {
+   "d": 0.6
+  },
+  "34": {
+   "d": 2.7,
+   "voice": "queen",
+   "cap": [
+    "Queen attacked —",
+    "HE MOVES A BISHOP!"
+   ],
+   "arrows": [
+    [
+     "c5",
+     "b6"
+    ]
+   ]
+  },
+  "35": {
+   "d": 1.7,
+   "voice": "take",
+   "cap": [
+    "Byrne takes",
+    "THE QUEEN"
+   ]
+  },
+  "40": {
+   "d": 1.5,
+   "voice": "mill",
+   "cap": [
+    "The knight",
+    "TAKES EVERYTHING"
+   ]
+  },
+  "46": {
+   "d": 1.3,
+   "cap": [
+    "For the queen:",
+    "ROOK, 2 BISHOPS, KNIGHT"
+   ]
+  },
+  "82": {
+   "d": 2.3,
+   "voice": "mate",
+   "cap": [
+    "Rook delivers",
+    "MATE!"
+   ]
+  }
+ },
+ "lost": {
+  "35": "q"
+ },
+ "lost_side": "top",
+ "teach": null,
+ "end": {
+  "title": "GAME OF THE CENTURY",
+  "line1": "13-year-old Fischer gave up his queen",
+  "icons": "q",
+  "line2": "and mated on move 41",
+  "line3": "16 years later he became world champion",
+  "q1": "Would you give up",
+  "q2": "your queen?  ↓",
+  "d": 5.0
+ },
+ "voice": {
+  "hook1": "He's thirteen years old.",
+  "hook2": "And he hangs his queen!",
+  "knight": "First, a knight sacrifice!",
+  "queen": "His queen is attacked, and he moves a bishop!",
+  "take": "Byrne grabs the queen.",
+  "mill": "Now the knight eats everything!",
+  "mate": "Checkmate!",
+  "end1": "Would you give up your queen?",
+  "end2": "Follow for a new game every day."
+ },
+ "cues": [
+  [
+   "hook1",
+   "t",
+   0.1
+  ],
+  [
+   "hook2",
+   "after",
+   "hook1",
+   0.15
+  ],
+  [
+   "knight",
+   "ply",
+   22,
+   0.2
+  ],
+  [
+   "queen",
+   "ply",
+   34,
+   0.2
+  ],
+  [
+   "take",
+   "ply",
+   35,
+   0.2
+  ],
+  [
+   "mill",
+   "ply",
+   40,
+   0.15
+  ],
+  [
+   "mate",
+   "ply",
+   82,
+   0.25
+  ],
+  [
+   "end1",
+   "end",
+   1.2
+  ],
+  [
+   "end2",
+   "end",
+   3.0
+  ]
+ ],
+ "music": "synthwave",
+ "preview_plies": [
+  22,
+  34,
+  35,
+  40,
+  82
+ ],
+ "seed": 301,
+ "lang": "en"
+}

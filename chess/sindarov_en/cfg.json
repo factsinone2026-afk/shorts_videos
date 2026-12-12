@@ -1,0 +1,211 @@
+{
+ "lang": "en",
+ "names": {
+  "top": "GUKESH D.",
+  "top_sub": "WORLD CHAMPION",
+  "bot": "JAVOKHIR SINDAROV",
+  "bot_sub": "UZBEKISTAN · AGE 21",
+  "hero": "bot",
+  "av_top": "k",
+  "av_top_bg": [
+   0.3,
+   0.31,
+   0.34
+  ],
+  "av_bot": "K",
+  "av_bot_bg": [
+   0.45,
+   0.36,
+   0.18
+  ]
+ },
+ "header": [
+  "WORLD CHAMPIONSHIP 2026",
+  "Game 13 · Geneva"
+ ],
+ "intro": 3.4,
+ "hook": {
+  "ply": 108,
+  "glow": "d1",
+  "glow_rgb": [
+   1.0,
+   0.25,
+   0.2
+  ],
+  "arrows": [],
+  "plate": [
+   "ONE DRAW FROM",
+   "THE WORLD TITLE"
+  ],
+  "plate_y": 0.42
+ },
+ "default_d": 0.36,
+ "ranges": [
+  [
+   1,
+   80,
+   0.1
+  ],
+  [
+   81,
+   107,
+   0.22
+  ],
+  [
+   113,
+   136,
+   0.25
+  ]
+ ],
+ "plan": {
+  "108": {
+   "d": 1.9,
+   "voice": "queen",
+   "cap": [
+    "A NEW",
+    "QUEEN!"
+   ]
+  },
+  "109": {
+   "d": 1.7,
+   "voice": "slip",
+   "cap": [
+    "Nxg5+?",
+    "A RISKY MOVE"
+   ]
+  },
+  "111": {
+   "d": 0.8
+  },
+  "112": {
+   "d": 2.6,
+   "voice": "miss",
+   "cap": [
+    "Bf8!! would win —",
+    "GUKESH MISSES IT"
+   ],
+   "arrows": [
+    [
+     "g7",
+     "f8"
+    ]
+   ]
+  },
+  "117": {
+   "d": 2.0,
+   "voice": "h4",
+   "cap": [
+    "59.h4!",
+    "THE ONLY MOVE"
+   ]
+  },
+  "131": {
+   "d": 1.8,
+   "cap": [
+    "66.f4 —",
+    "NOW IT'S A DRAW"
+   ]
+  },
+  "137": {
+   "d": 2.6,
+   "voice": "champ",
+   "cap": [
+    "DRAW —",
+    "NEW WORLD CHAMPION!"
+   ]
+  },
+  "90": {
+   "d": 1.2,
+   "cap": [
+    "Black's pawn",
+    "STARTS RUNNING"
+   ]
+  }
+ },
+ "lost": {},
+ "teach": null,
+ "end": {
+  "title": "19TH WORLD CHAMPION",
+  "line1": "Javokhir Sindarov, 21, Uzbekistan",
+  "icons": "",
+  "line2": "won the match 7½ – 5½",
+  "line3": "the first world champion from Uzbekistan",
+  "q1": "Did you watch",
+  "q2": "the match?  ↓",
+  "d": 5.0
+ },
+ "voice": {
+  "hook1": "One draw from the world title.",
+  "hook2": "Then his rival makes a new queen!",
+  "queen": "A brand new queen for Black!",
+  "slip": "Then Sindarov slips. Knight takes g5.",
+  "miss": "But Gukesh misses the only winning move!",
+  "h4": "Sindarov finds h4. The only move!",
+  "champ": "Draw! Sindarov is the new World Champion!",
+  "end1": "Did you watch the match? Tell me below!",
+  "end2": "Follow for a new game every day."
+ },
+ "cues": [
+  [
+   "hook1",
+   "t",
+   0.1
+  ],
+  [
+   "hook2",
+   "after",
+   "hook1",
+   0.15
+  ],
+  [
+   "queen",
+   "ply",
+   108,
+   0.2
+  ],
+  [
+   "slip",
+   "ply",
+   109,
+   0.15
+  ],
+  [
+   "miss",
+   "ply",
+   112,
+   0.2
+  ],
+  [
+   "h4",
+   "ply",
+   117,
+   0.2
+  ],
+  [
+   "champ",
+   "ply",
+   137,
+   0.3
+  ],
+  [
+   "end1",
+   "end",
+   1.2
+  ],
+  [
+   "end2",
+   "end",
+   3.0
+  ]
+ ],
+ "music": "pulse",
+ "seed": 307,
+ "preview_plies": [
+  89,
+  108,
+  109,
+  112,
+  117,
+  137
+ ]
+}

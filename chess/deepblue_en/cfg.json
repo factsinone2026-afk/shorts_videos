@@ -1,0 +1,167 @@
+{
+ "names": {
+  "top": "KASPAROV",
+  "top_sub": "WORLD CHAMPION",
+  "bot": "DEEP BLUE",
+  "bot_sub": "IBM COMPUTER",
+  "hero": "bot",
+  "av_top": "k",
+  "av_top_bg": [
+   0.3,
+   0.31,
+   0.34
+  ],
+  "av_bot": "K",
+  "av_bot_bg": [
+   0.12,
+   0.28,
+   0.62
+  ]
+ },
+ "header": [
+  "DEEP BLUE vs KASPAROV",
+  "New York, 1997 · Game 6"
+ ],
+ "intro": 3.3,
+ "hook": {
+  "ply": 14,
+  "glow": "g5",
+  "glow_rgb": [
+   0.3,
+   0.6,
+   1.0
+  ],
+  "arrows": [
+   [
+    "g5",
+    "e6",
+    "orange"
+   ]
+  ],
+  "plate": [
+   "COMPUTER vs",
+   "WORLD CHAMPION"
+  ],
+  "plate_y": 0.8
+ },
+ "default_d": 0.32,
+ "plan": {
+  "14": {
+   "d": 0.6
+  },
+  "15": {
+   "d": 2.3,
+   "voice": "sac",
+   "cap": [
+    "The machine",
+    "SACS A KNIGHT!"
+   ]
+  },
+  "16": {
+   "d": 0.6
+  },
+  "18": {
+   "d": 0.8
+  },
+  "19": {
+   "d": 1.3,
+   "cap": [
+    "Check —",
+    "THE KING RUNS"
+   ]
+  },
+  "33": {
+   "d": 0.9
+  },
+  "35": {
+   "d": 1.9,
+   "voice": "queen",
+   "cap": [
+    "Rook takes",
+    "THE QUEEN!"
+   ]
+  },
+  "37": {
+   "d": 2.8,
+   "voice": "resign",
+   "cap": [
+    "Kasparov",
+    "RESIGNS"
+   ]
+  }
+ },
+ "lost": {
+  "15": "N"
+ },
+ "lost_side": "bot",
+ "teach": null,
+ "end": {
+  "title": "1997: A FIRST",
+  "line1": "a computer beat the world champion",
+  "icons": "",
+  "line2": "in a match — 3½ : 2½",
+  "line3": "Game 6 lasted just 19 moves",
+  "q1": "Who's stronger now:",
+  "q2": "humans or AI?  ↓",
+  "d": 5.0
+ },
+ "voice": {
+  "hook1": "Computer versus world champion.",
+  "hook2": "Who wins?",
+  "sac": "The machine sacrifices a knight!",
+  "queen": "The rook takes the queen.",
+  "resign": "Kasparov resigns. Just nineteen moves!",
+  "end1": "Who's stronger now, humans or AI? Comment below!",
+  "end2": "Follow for a new game every day."
+ },
+ "cues": [
+  [
+   "hook1",
+   "t",
+   0.1
+  ],
+  [
+   "hook2",
+   "after",
+   "hook1",
+   0.15
+  ],
+  [
+   "sac",
+   "ply",
+   15,
+   0.25
+  ],
+  [
+   "queen",
+   "ply",
+   35,
+   0.25
+  ],
+  [
+   "resign",
+   "ply",
+   37,
+   0.3
+  ],
+  [
+   "end1",
+   "end",
+   1.2
+  ],
+  [
+   "end2",
+   "end",
+   3.1
+  ]
+ ],
+ "music": "future",
+ "preview_plies": [
+  15,
+  19,
+  35,
+  37
+ ],
+ "seed": 303,
+ "lang": "en"
+}

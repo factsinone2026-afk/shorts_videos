@@ -6,4 +6,5 @@ WD = sys.argv[1]; cfg = json.load(open(f"{WD}/cfg.json")); os.makedirs(f"{WD}/v"
 for k, line in cfg["voice"].items():
     fn = f"{WD}/v/{k}.wav"
     if os.path.exists(fn): continue
-    x = K.take(line, log); sf.write(fn, x, K.SR); print(k, log[-1], flush=True)
+    x = K.take(line, log) if cfg.get("lang", "ru") == "ru" else K.take_en(line, log)
+    sf.write(fn, x, K.SR); print(k, log[-1], flush=True)
