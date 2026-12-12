@@ -26,8 +26,25 @@ TXT = [("НАПОЛЕОН —", "КОРОТЫШКА?", GOLD), ("ЗАПИСЬ П�
        ("КАКОЙ МИФ", "РАЗОБРАТЬ ДАЛЬШЕ?", GOLD)]
 CHIP = ["", "1821 год, остров Святой Елены", "2,71 см против 2,54 см", "5 фр. футов 2 дюйма ≈ 169 см",
         "Средний француз тогда ≈ 165 см", "И прозвище «Маленький капрал»", "Пиши в комментариях ↓"]
+LANG = os.environ.get("LANG_", "ru")
+if LANG == "en":
+    LINES = [["Think Napoleon was tiny?", "Nope. That's a myth."],
+         "At his death, he was measured at five feet two.",
+         "But those were French inches. They're longer than English ones.",
+         "So he was about five foot seven. Around one hundred sixty-nine centimeters.",
+         "The average Frenchman back then? About five foot five.",
+         "British cartoonists made the myth.",
+         "Which history myth should I bust next? Comment below!",
+         "Follow for a new fact every day.",
+         "Quick question:"]
+    TXT = [("NAPOLEON WAS", "TINY?", GOLD), ("RECORDED AT DEATH:", "5 FT 2 IN", PARCH), ("PROOF 1:", "THE FRENCH INCH", CYAN),
+       ("HIS REAL HEIGHT", "≈ 5 FT 7 IN", GOLD), ("PROOF 2:", "ABOVE AVERAGE", GOLD), ("THE MYTH CAME FROM", "CARTOONS", RED),
+       ("WHICH MYTH", "IS NEXT?", GOLD)]
+    CHIP = ["", "1821, island of Saint Helena", "2.71 cm vs 2.54 cm", "≈ 169 cm", "Average Frenchman then ≈ 5 ft 5 in",
+        "Plus the nickname «the Little Corporal»", "Tell me in the comments ↓"]
 NS = 7
-CLIPS, SPLIT, LOG = K.voice(LINES, OUT)
+CLIPS, SPLIT, LOG = K.voice(LINES, OUT, LANG)
+MYTH_WORD = "МИФ" if LANG == "ru" else "MYTH"
 D = K.durations(CLIPS, NS); MYTH_T = 0.10 + SPLIT
 BASE = 1440; PX = 4.7           # px per cm on the ruler
 
@@ -105,7 +122,7 @@ def parchment(cr, t):
 
 def inches(cr, t):
     cr.select_font_face("Montserrat", 0, 1)
-    rows = [("Английский дюйм", 2.54, (0.55, 0.75, 1.0), 780), ("Французский дюйм", 2.71, (0.35, 0.85, 1.0), 1080)]
+    rows = [("Английский дюйм" if LANG == "ru" else "English inch", 2.54, (0.55, 0.75, 1.0), 780), ("Французский дюйм" if LANG == "ru" else "French inch", 2.71, (0.35, 0.85, 1.0), 1080)]
     sc = 230
     for i, (lab, cm, col, y) in enumerate(rows):
         g = ease((t - 0.15 - 0.25 * i) / 0.5)
@@ -115,12 +132,12 @@ def inches(cr, t):
         cr.rectangle(110, y, w, 110); cr.set_source_rgba(*col, 0.9 * g); cr.fill()
         for j in range(11):
             xx = 110 + w * j / 10; cr.move_to(xx, y); cr.line_to(xx, y + (50 if j % 5 == 0 else 28)); cr.set_source_rgba(0, 0, 0, 0.6 * g); cr.set_line_width(3); cr.stroke()
-        cr.set_font_size(54); cr.move_to(110 + w + 20, y + 75); cr.set_source_rgba(*col, g); cr.show_text(f"{cm:.2f} см".replace(".", ","))
+        cr.set_font_size(54); cr.move_to(110 + w + 20, y + 75); cr.set_source_rgba(*col, g); cr.show_text(f"{cm:.2f} см".replace(".", ",") if LANG == "ru" else f"{cm:.2f} cm")
     g = ease((t - 1.0) / 0.4)
     if g > 0:
         x0 = 110 + 2.54 * sc; x1 = 110 + 2.71 * sc
         cr.rectangle(x0, 1080, x1 - x0, 110); cr.set_source_rgba(1, 0.75, 0.2, 0.75 * g); cr.fill()
-        cr.set_font_size(44); cr.move_to(110, 1300); cr.set_source_rgba(1, 0.8, 0.3, g); cr.show_text("× 62 дюйма = +10 см")
+        cr.set_font_size(44); cr.move_to(110, 1300); cr.set_source_rgba(1, 0.8, 0.3, g); cr.show_text("× 62 дюйма = +10 см" if LANG == "ru" else "× 62 inches = +4 in")
 
 def caricature(cr, t):
     cr.save(); cr.translate(540, 940); cr.rotate(0.04 * math.sin(t * 1.5))
@@ -137,7 +154,7 @@ def art(sc, t, L):
     if sc == 0:
         bg(cr, t, (0.06, 0.07, 0.17), 1); ruler(cr, 760)
         person(cr, 470, BASE, 169, (0.95, 0.75, 0.25), hat="bicorne", glowc=(1, 0.75, 0.2), napo=True)
-        mark(cr, 560, 760, 157, (1, 0.3, 0.25), "157 см?")
+        mark(cr, 560, 760, 157, (1, 0.3, 0.25), "157 см?" if LANG == "ru" else "5'2\"?")
     elif sc == 1:
         bg(cr, t, (0.12, 0.08, 0.04), 2); parchment(cr, t)
     elif sc == 2:
@@ -147,7 +164,7 @@ def art(sc, t, L):
         g = ease(k / 0.6); cm = 157 + 12 * g
         mark(cr, 560, 760, 157, (1, 0.3, 0.25), "157", a=1 - g)
         person(cr, 470, BASE, cm, (0.95, 0.75, 0.25), hat="bicorne", glowc=(1, 0.75, 0.2), napo=True)
-        mark(cr, 560, 760, cm, (1, 0.82, 0.3), f"{cm:.0f} см")
+        mark(cr, 560, 760, cm, (1, 0.82, 0.3), f"{cm:.0f} см" if LANG == "ru" else f"{int(cm / 2.54) // 12}'{round(cm / 2.54) % 12}\"")
     elif sc == 4:
         bg(cr, t, (0.05, 0.06, 0.14), 5); ruler(cr, 940, a=0.7)
         for i, x in enumerate((140, 360, 800)):
@@ -169,14 +186,14 @@ def art(sc, t, L):
 def draw(sc, t, L):
     im = art(sc, t, L); l1, l2, col = TXT[sc]
     im = K.headline(im, l1, l2, col, t, instant=(sc == 0))
-    if sc == 0 and t >= MYTH_T: im = K.stamp(im, "МИФ", t - MYTH_T, 540, 1000)
+    if sc == 0 and t >= MYTH_T: im = K.stamp(im, MYTH_WORD, t - MYTH_T, 540, 1000)
     return K.chip(im, CHIP[sc], t)
 
 if os.environ.get("PREVIEW"):
     for sc in range(NS):
         tt = 0.0 if sc == 0 else min(D[sc] * 0.8, D[sc] - 0.05)
         if sc == 0 and os.environ.get("T0"): tt = float(os.environ["T0"])
-        draw(sc, tt, D[sc]).convert("RGB").save(f"{OUT}/prev_{sc}.jpg", quality=88)
+        draw(sc, tt, D[sc]).convert("RGB").save(f"{OUT}/prev_{LANG}_{sc}.jpg", quality=88)
     print("durations", [round(x, 2) for x in D], round(sum(D), 1)); sys.exit()
 
-print(K.render(OUT, "Napoleon_RU", NS, D, CLIPS, draw, style=os.environ.get("MUSIC", "pulse"), seed=223))
+print(K.render(OUT, "Napoleon_EN" if LANG == "en" else "Napoleon_RU", NS, D, CLIPS, draw, style=os.environ.get("MUSIC", "pulse"), seed=223, lang=LANG))

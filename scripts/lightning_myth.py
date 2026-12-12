@@ -27,8 +27,25 @@ TXT = [("МОЛНИЯ НЕ БЬЁТ", "ДВАЖДЫ?", CYAN), ("ДОКАЗАТЕ
        ("КАКОЙ МИФ", "РАЗОБРАТЬ ДАЛЬШЕ?", GOLD)]
 CHIP = ["", "Эмпайр-стейт-билдинг · метеослужба США", "Данные Нью-Йорка, NYC.gov", "NASA: высокие объекты — чаще",
         "Рекорд Гиннесса · Рой Салливан", "Молния бьёт в высокое и одинокое", "Пиши в комментариях ↓"]
+LANG = os.environ.get("LANG_", "ru")
+if LANG == "en":
+    LINES = [["Lightning never strikes twice?", "Oh, it does!"],
+         "The Empire State Building gets hit about twenty-five times a year.",
+         "Once, it was hit eight times in twenty-four minutes!",
+         "Lightning goes for the tallest, pointiest spot.",
+         ["Park ranger Roy Sullivan was struck seven times.", "And he survived!"],
+         "So never shelter under a tall tree in a storm.",
+         "Which weather myth should I bust next? Comment below!",
+         "Follow for a new fact every day.",
+         "Quick question:"]
+    TXT = [("LIGHTNING NEVER", "STRIKES TWICE?", CYAN), ("PROOF 1:", "≈ 25 HITS A YEAR", CYAN), ("ONE STORM RECORD:", "8 HITS IN 24 MIN", GOLD),
+       ("WHY?", "TALLEST GOES FIRST", CYAN), ("PROOF 2:", "7 STRIKES, 1 MAN", GOLD), ("IN A STORM", "AVOID TALL TREES", RED),
+       ("WHICH MYTH", "IS NEXT?", GOLD)]
+    CHIP = ["", "Empire State Building · NWS", "NYC.gov data", "NASA: tall objects get hit more", "Guinness record · Roy Sullivan",
+        "Lightning hits tall, lone things", "Tell me in the comments ↓"]
 NS = 7
-CLIPS, SPLIT, LOG = K.voice(LINES, OUT)
+CLIPS, SPLIT, LOG = K.voice(LINES, OUT, LANG)
+MYTH_WORD = "МИФ" if LANG == "ru" else "MYTH"
 D = K.durations(CLIPS, NS); MYTH_T = 0.10 + SPLIT
 
 # ------------------------------------------------------------------ static layers
@@ -138,7 +155,7 @@ def tree(cr, x, base, h, col):
 def clockface(cr, x, y, R, frac, col=(1, 0.8, 0.3)):
     cr.arc(x, y, R, 0, 2 * math.pi); cr.set_source_rgba(0.05, 0.06, 0.1, 0.85); cr.fill_preserve(); cr.set_source_rgba(*col, 0.9); cr.set_line_width(8); cr.stroke()
     cr.move_to(x, y); cr.arc(x, y, R - 14, -math.pi / 2, -math.pi / 2 + 2 * math.pi * frac); cr.close_path(); cr.set_source_rgba(*col, 0.35); cr.fill()
-    cr.select_font_face("Montserrat", 0, 1); cr.set_font_size(R * 0.42); txt = f"{int(round(24 * frac))} мин"
+    cr.select_font_face("Montserrat", 0, 1); cr.set_font_size(R * 0.42); txt = f"{int(round(24 * frac))} " + ("мин" if LANG == "ru" else "min")
     e = cr.text_extents(txt); cr.move_to(x - e[4] / 2, y + e[3] / 2); cr.set_source_rgb(1, 1, 1); cr.show_text(txt)
 def big_count(cr, x, y, txt, size, col, a=1.0):
     cr.select_font_face("Montserrat", 0, 1); cr.set_font_size(size); e = cr.text_extents(txt)
@@ -211,7 +228,7 @@ def art(sc, t, L):
 def draw(sc, t, L):
     im = art(sc, t, L); l1, l2, col = TXT[sc]
     im = K.headline(im, l1, l2, col, t, instant=(sc == 0))
-    if sc == 0 and t >= MYTH_T: im = K.stamp(im, "МИФ", t - MYTH_T, 540, 1000)
+    if sc == 0 and t >= MYTH_T: im = K.stamp(im, MYTH_WORD, t - MYTH_T, 540, 1000)
     return K.chip(im, CHIP[sc], t, y=1385)
 
 if os.environ.get("PREVIEW"):
@@ -219,7 +236,7 @@ if os.environ.get("PREVIEW"):
     for sc in range(NS):
         tt = TT[sc]
         if sc == 0 and os.environ.get("T0"): tt = float(os.environ["T0"])
-        draw(sc, min(tt, D[sc] - 0.05), D[sc]).convert("RGB").save(f"{OUT}/prev_{sc}.jpg", quality=88)
+        draw(sc, min(tt, D[sc] - 0.05), D[sc]).convert("RGB").save(f"{OUT}/prev_{LANG}_{sc}.jpg", quality=88)
     print("durations", [round(x, 2) for x in D], round(sum(D), 1)); sys.exit()
 
-print(K.render(OUT, "Molniya_RU", NS, D, CLIPS, draw, style=os.environ.get("MUSIC", "trap"), seed=233))
+print(K.render(OUT, "Lightning_EN" if LANG == "en" else "Molniya_RU", NS, D, CLIPS, draw, style=os.environ.get("MUSIC", "trap"), seed=233, lang=LANG))

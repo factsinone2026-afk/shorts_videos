@@ -103,3 +103,5 @@ Windsor notes: trial = only last 30 days of history; YouTube Analytics fields (v
 - №20 «Думаешь, Наполеон был коротышкой? Миф» — scripts/napoleon_myth.py, videos/Napoleon_RU.mp4 (27.5 s, pulse). 5 pieds 2 pouces, pouce 2.71 cm → ≈169 cm; average Frenchman ≈165 cm (HowStuffWorks, todayifoundout, Bloomberg). Silhouettes only, no portraits.
 - №21 «Молния не бьёт дважды в одно место? Миф» — scripts/lightning_myth.py, videos/Molniya_RU.mp4 (31 s, trap). Empire State ≈25/yr, 8 in 24 min (NYC.gov/NWS), NASA SVS, Roy Sullivan 7 strikes (Guinness).
 - All AWAITING APPROVAL.
+
+- 2026-12-12 23:00: EN versions (Facts in One, Kokoro Michael sid 6 speed 1.02, ft/in units): videos/Veins_EN.mp4, Napoleon_EN.mp4, Lightning_EN.mp4 — LANG_=en in the same scripts. AWAITING APPROVAL.

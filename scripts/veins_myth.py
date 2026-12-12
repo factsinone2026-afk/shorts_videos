@@ -27,8 +27,24 @@ TXT = [("КРОВЬ В ВЕНАХ", "СИНЯЯ?", BLUE), ("ДОКАЗАТЕЛЬ
        ("КАКОЙ МИФ", "РАЗОБРАТЬ ДАЛЬШЕ?", GOLD)]
 CHIP = ["", "Венозная кровь — тёмно-красная", "Белый свет = все цвета", "Красный проникает глубже синего",
         "Опыт учёных, Канада, 1996", "Синий цвет — только эффект кожи", "Пиши в комментариях ↓"]
+LANG = os.environ.get("LANG_", "ru")
+if LANG == "en":
+    LINES = [["Think the blood in your veins is blue?", "Nope. That's a myth."],
+         "Draw blood from a vein, and it's dark red.",
+         "It's all about your skin and light.",
+         ["Red light sinks deep into the vein.", "Blue light bounces back to your eyes."],
+         ["Scientists lowered a tube of blood into a skin-like liquid.", "The deeper it went, the bluer it looked!"],
+         "So everyone's blood is red.",
+         "Which body myth should I bust next? Comment below!",
+         "Follow for a new fact every day.",
+         "Quick question:"]
+    TXT = [("IS THE BLOOD IN", "YOUR VEINS BLUE?", BLUE), ("PROOF 1:", "IT'S RED IN A TUBE", RED), ("SO WHY BLUE?", "A TRICK OF LIGHT", GOLD),
+       ("RED SINKS,", "BLUE BOUNCES BACK", BLUE), ("PROOF 2:", "THE TUBE TEST", BLUE), ("BLOOD IS ALWAYS", "RED", RED), ("WHICH MYTH", "IS NEXT?", GOLD)]
+    CHIP = ["", "Blood from a vein is dark red", "White light = all colors", "Red light goes deeper than blue",
+        "Experiment, Canada, 1996", "Blue is just a skin effect", "Tell me in the comments ↓"]
 NS = 7
-CLIPS, SPLIT, LOG = K.voice(LINES, OUT)
+CLIPS, SPLIT, LOG = K.voice(LINES, OUT, LANG)
+MYTH_WORD = "МИФ" if LANG == "ru" else "MYTH"
 D = K.durations(CLIPS, NS); MYTH_T = 0.10 + SPLIT
 
 def rgb(c): return tuple(v / 255 for v in c)
@@ -178,7 +194,7 @@ def art(sc, t, L):
 def draw(sc, t, L):
     im = art(sc, t, L); l1, l2, col = TXT[sc]
     im = K.headline(im, l1, l2, col, t, instant=(sc == 0))
-    if sc == 0 and t >= MYTH_T: im = K.stamp(im, "МИФ", t - MYTH_T, 540, 1010)
+    if sc == 0 and t >= MYTH_T: im = K.stamp(im, MYTH_WORD, t - MYTH_T, 540, 1010)
     im = K.chip(im, CHIP[sc], t)
     return im
 
@@ -186,7 +202,7 @@ if os.environ.get("PREVIEW"):
     for sc in range(NS):
         tt = 0.0 if sc == 0 else min(D[sc] * 0.75, D[sc] - 0.05)
         if sc == 0 and os.environ.get("T0"): tt = float(os.environ["T0"])
-        draw(sc, tt, D[sc]).convert("RGB").save(f"{OUT}/prev_{sc}.jpg", quality=88)
+        draw(sc, tt, D[sc]).convert("RGB").save(f"{OUT}/prev_{LANG}_{sc}.jpg", quality=88)
     print("durations", [round(x, 2) for x in D], round(sum(D), 1)); sys.exit()
 
-print(K.render(OUT, "Veny_RU", NS, D, CLIPS, draw, style=os.environ.get("MUSIC", "piano"), seed=211))
+print(K.render(OUT, "Veins_EN" if LANG == "en" else "Veny_RU", NS, D, CLIPS, draw, style=os.environ.get("MUSIC", "piano"), seed=211, lang=LANG))

@@ -69,9 +69,24 @@ def take(line, log=None):
     s = ss.resample_poly(w["x"], SR, w["sr"]).astype(np.float32)
     nz = np.where(np.abs(s) > 0.01)[0]; return s[max(0, nz[0] - 600): nz[-1] + 900]
 
-def voice(lines, cache):
+_KOK = None
+def take_en(line, log=None):
+    """English: Kokoro Michael (sid 6) — already natural; speed 1.0."""
+    global _KOK
+    import sherpa_onnx as so
+    if _KOK is None:
+        d = f"{MODELS}/kokoro-en-v0_19/"
+        m = so.OfflineTtsModelConfig(kokoro=so.OfflineTtsKokoroModelConfig(model=d + "model.onnx", voices=d + "voices.bin",
+            tokens=d + "tokens.txt", data_dir=d + "espeak-ng-data"), num_threads=2)
+        _KOK = so.OfflineTts(so.OfflineTtsConfig(model=m))
+    a = _KOK.generate(line, sid=6, speed=1.02)
+    if log is not None: log.append(dict(line=line))
+    s = ss.resample_poly(np.array(a.samples, np.float32), SR, a.sample_rate).astype(np.float32)
+    nz = np.where(np.abs(s) > 0.01)[0]; return s[max(0, nz[0] - 600): nz[-1] + 900]
+
+def voice(lines, cache, lang="ru"):
     """lines: list of str | list[str] (sentences of one scene). Returns clips, split (time of 2nd sentence in clip 0), log."""
-    key = hashlib.md5(json.dumps(lines, ensure_ascii=False).encode()).hexdigest()[:10]
+    key = lang + hashlib.md5(json.dumps(lines, ensure_ascii=False).encode()).hexdigest()[:10]
     fn = f"{cache}/voice_{key}.npz"
     if os.path.exists(fn):
         z = np.load(fn, allow_pickle=True); return list(z["clips"]), float(z["split"]), list(z["log"])
@@ -80,7 +95,7 @@ def voice(lines, cache):
         parts = line if isinstance(line, list) else [line]
         segs = []
         for j, p in enumerate(parts):
-            seg = take(p, log)
+            seg = take(p, log) if lang == "ru" else take_en(p, log)
             if j: segs.append(np.zeros(int(0.22 * SR), np.float32))
             if i == 0 and j == 1: split = sum(len(s) for s in segs) / SR
             segs.append(seg)
@@ -167,7 +182,7 @@ def stamp(im, text, t, cx=540, cy=1000, col=(255, 60, 55), rot=12):
     im.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2))); return im
 
 # ------------------------------------------------------------------ render + mix
-def render(outdir, name, ns, ds, clips, draw, style, seed=1, crf=18):
+def render(outdir, name, ns, ds, clips, draw, style, seed=1, crf=18, lang="ru"):
     """draw(sc, t, L) -> RGBA PIL for content scenes 0..ns-1; scene ns = outro; ns+1 = bridge back to frame 0."""
     files = []; ff = draw(0, 0.0, ds[0]).convert("RGB")
     for sc, dur in enumerate(ds):
@@ -178,9 +193,9 @@ def render(outdir, name, ns, ds, clips, draw, style, seed=1, crf=18):
         for f in range(n):
             t = f / FPS
             if sc < ns: im = draw(sc, t, dur).convert("RGB")
-            elif sc == ns: im = outro_frame(t, "ru").convert("RGB")
+            elif sc == ns: im = outro_frame(t, lang).convert("RGB")
             else:
-                if f == 0: last = outro_frame(ds[ns] - 1 / FPS, "ru").convert("RGB")
+                if f == 0: last = outro_frame(ds[ns] - 1 / FPS, lang).convert("RGB")
                 im = Image.blend(last, ff, ease((f + 1) / n)) if f < n - 1 else ff
             p.stdin.write(im.tobytes())
         p.stdin.close()
