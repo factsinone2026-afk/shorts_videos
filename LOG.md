@@ -118,3 +118,10 @@ Windsor notes: trial = only last 30 days of history; YouTube Analytics fields (v
 - chess_story.py: "lang":"en" in cfg (SAN ticker, English move classes, GAVE UP / SUBSCRIBE); chess_voice.py uses Kokoro Michael for en.
 - №1 Sindarov–Gukesh WCh 2026 game 13 (69 moves, ½–½, Sindarov champion 7½–5½). PGN: ramachess.com game-13 page, cross-checked with ferz.co (42–51), chess.com/lichess key moves. Hook = position after 54...d1=Q. Classes 55.Nxg5+ (mistake), 56...Qe4+ (mistake, missed 56...Bf8!!), 59.h4 (!!), 66.f4 (!) set manually per chess.com/lichess (engine depth 13 too shallow). videos/Chess_Sindarov_EN.mp4 (42.6 s).
 - №2 Game of the Century EN videos/Chess_Fischer_EN.mp4; №3 Deep Blue EN videos/Chess_DeepBlue_EN.mp4. AWAITING APPROVAL.
+
+## «What If…» EN channel (new) — 2026-12-13 ~00:30
+- Brand kit scripts/whatif_common.py: navy→violet bg, electric yellow, TIME PILL + milestone track, cairo 2.5D icons, «WHAT IF…» outro (no channel name yet). myth_kit.render(outro=...).
+- №1 What if you stopped sleeping? (CDC/NIOSH 17h≈0.05% BAC, 24h≈0.10%; Randy Gardner 11 days 1964; Guinness stopped 1997) — videos/WhatIf_Sleep.mp4 35.5 s, piano.
+- №2 What if you put your phone in the freezer? (Apple 0–35°C operating, cold = temporary battery loss/shutdown/no charging, condensation risk, heat is worse) — videos/WhatIf_Freezer.mp4 35.9 s, future.
+- №3 What if you swallowed gum? (Mayo Clinic, Cleveland Clinic, Scientific American) — videos/WhatIf_Gum.mp4 32.3 s, synthwave.
+- AWAITING APPROVAL; channel name/handle not yet given.

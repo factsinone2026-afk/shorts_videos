@@ -182,7 +182,8 @@ def stamp(im, text, t, cx=540, cy=1000, col=(255, 60, 55), rot=12):
     im.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2))); return im
 
 # ------------------------------------------------------------------ render + mix
-def render(outdir, name, ns, ds, clips, draw, style, seed=1, crf=18, lang="ru"):
+def render(outdir, name, ns, ds, clips, draw, style, seed=1, crf=18, lang="ru", outro=None):
+    of = outro or outro_frame
     """draw(sc, t, L) -> RGBA PIL for content scenes 0..ns-1; scene ns = outro; ns+1 = bridge back to frame 0."""
     files = []; ff = draw(0, 0.0, ds[0]).convert("RGB")
     for sc, dur in enumerate(ds):
@@ -193,9 +194,9 @@ def render(outdir, name, ns, ds, clips, draw, style, seed=1, crf=18, lang="ru"):
         for f in range(n):
             t = f / FPS
             if sc < ns: im = draw(sc, t, dur).convert("RGB")
-            elif sc == ns: im = outro_frame(t, lang).convert("RGB")
+            elif sc == ns: im = of(t, lang).convert("RGB")
             else:
-                if f == 0: last = outro_frame(ds[ns] - 1 / FPS, lang).convert("RGB")
+                if f == 0: last = of(ds[ns] - 1 / FPS, lang).convert("RGB")
                 im = Image.blend(last, ff, ease((f + 1) / n)) if f < n - 1 else ff
             p.stdin.write(im.tobytes())
         p.stdin.close()
