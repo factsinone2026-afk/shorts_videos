@@ -105,3 +105,11 @@ Windsor notes: trial = only last 30 days of history; YouTube Analytics fields (v
 - All AWAITING APPROVAL.
 
 - 2026-12-12 23:00: EN versions (Facts in One, Kokoro Michael sid 6 speed 1.02, ft/in units): videos/Veins_EN.mp4, Napoleon_EN.mp4, Lightning_EN.mp4 — LANG_=en in the same scripts. AWAITING APPROVAL.
+
+## Chess — 2026-12-12 late evening (quality batch)
+- NEW generic engine: scripts/chess_story.py (cfg.json per game: names, hook, plan, tally side, optional teach, end card) + chess_voice.py (myth_kit lively best take) + chess_audio.py (cues from cfg, music2, loudnorm -14). Configs in chess/<name>/cfg.json.
+- №5 Ловушка Блэкберна (trap + teach 4.Nxd4, 26 s, synthwave) videos/Chess_Blackburne_RU.mp4
+- №6 Deep Blue — Kasparov 1997 g6 (history, 29 s, future) videos/Chess_DeepBlue_RU.mp4
+- №7 Партия века Byrne — Fischer 1956 (brilliant, 38 s, pulse; 11...Na4 and 17...Be6 marked !! manually) videos/Chess_Fischer_RU.mp4
+- Voice lesson: Ruslan/ASR struggle with «ферзь» at phrase start — rephrase.
+- All AWAITING APPROVAL.
