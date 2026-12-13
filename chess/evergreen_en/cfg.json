@@ -1,0 +1,234 @@
+{
+ "names": {
+  "top": "JEAN DUFRESNE",
+  "top_sub": "BLACK",
+  "bot": "ADOLF ANDERSSEN",
+  "bot_sub": "WHITE",
+  "hero": "bot",
+  "av_top": "k",
+  "av_top_bg": [
+   0.3,
+   0.31,
+   0.34
+  ],
+  "av_bot": "K",
+  "av_bot_bg": [
+   0.2,
+   0.4,
+   0.25
+  ]
+ },
+ "header": [
+  "THE EVERGREEN GAME",
+  "Berlin, 1852"
+ ],
+ "intro": 3.3,
+ "hook": {
+  "ply": 38,
+  "glow": "g2",
+  "glow_rgb": [
+   1.0,
+   0.25,
+   0.2
+  ],
+  "arrows": [
+   [
+    "f3",
+    "g2",
+    "red"
+   ],
+   [
+    "e1",
+    "e7",
+    "orange"
+   ]
+  ],
+  "plate": [
+   "BLACK HAS MATE IN 1",
+   "but it's White's move"
+  ],
+  "plate_y": 0.5
+ },
+ "default_d": 0.2,
+ "ranges": [
+  [
+   17,
+   32,
+   0.26
+  ],
+  [
+   33,
+   47,
+   0.55
+  ]
+ ],
+ "plan": {
+  "33": {
+   "d": 1.9,
+   "voice": "knight",
+   "cap": [
+    "First —",
+    "A KNIGHT SAC"
+   ]
+  },
+  "37": {
+   "d": 2.3,
+   "voice": "quiet",
+   "cap": [
+    "A quiet move —",
+    "ROOK TO d1"
+   ]
+  },
+  "38": {
+   "d": 2.0,
+   "voice": "threat",
+   "cap": [
+    "Black threatens",
+    "MATE ON g2"
+   ],
+   "arrows": [
+    [
+     "f3",
+     "g2"
+    ]
+   ]
+  },
+  "39": {
+   "d": 1.8,
+   "voice": "rook",
+   "cap": [
+    "The rook —",
+    "OFFERED!"
+   ]
+  },
+  "41": {
+   "d": 2.2,
+   "voice": "queen",
+   "cap": [
+    "And now",
+    "THE QUEEN TOO!"
+   ]
+  },
+  "43": {
+   "d": 1.6,
+   "voice": "double",
+   "cap": [
+    "Double",
+    "CHECK!"
+   ]
+  },
+  "47": {
+   "d": 2.4,
+   "voice": "mate",
+   "cap": [
+    "The bishop",
+    "MATES!"
+   ]
+  }
+ },
+ "lost": {
+  "34": "N",
+  "38": "N",
+  "40": "R",
+  "42": "Q"
+ },
+ "lost_side": "bot",
+ "teach": null,
+ "end": {
+  "title": "THE EVERGREEN GAME",
+  "line1": "Anderssen gave up his queen, a rook and two knights",
+  "icons": "QRNN",
+  "line2": "and mated on move 24",
+  "line3": "Named by Wilhelm Steinitz",
+  "q1": "Would you have",
+  "q2": "found it?  ↓",
+  "d": 5.0
+ },
+ "voice": {
+  "hook1": "Black has mate in one.",
+  "hook2": "But it's White's move!",
+  "knight": "First, a knight sacrifice!",
+  "quiet": "A quiet rook move. Pure genius!",
+  "threat": "Black threatens mate!",
+  "rook": "The rook is offered!",
+  "queen": "And now the queen too!",
+  "double": "Double check!",
+  "mate": "Checkmate!",
+  "end1": "Would you have found it? Comment below!",
+  "end2": "Follow for a new game every day."
+ },
+ "cues": [
+  [
+   "hook1",
+   "t",
+   0.1
+  ],
+  [
+   "hook2",
+   "after",
+   "hook1",
+   0.15
+  ],
+  [
+   "knight",
+   "ply",
+   33,
+   0.2
+  ],
+  [
+   "quiet",
+   "ply",
+   37,
+   0.2
+  ],
+  [
+   "threat",
+   "ply",
+   38,
+   0.2
+  ],
+  [
+   "rook",
+   "ply",
+   39,
+   0.2
+  ],
+  [
+   "queen",
+   "ply",
+   41,
+   0.2
+  ],
+  [
+   "double",
+   "ply",
+   43,
+   0.15
+  ],
+  [
+   "mate",
+   "ply",
+   47,
+   0.25
+  ],
+  [
+   "end1",
+   "end",
+   1.2
+  ],
+  [
+   "end2",
+   "end",
+   3.0
+  ]
+ ],
+ "music": "piano",
+ "preview_plies": [
+  33,
+  37,
+  41,
+  47
+ ],
+ "seed": 312,
+ "lang": "en"
+}

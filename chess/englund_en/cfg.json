@@ -1,0 +1,242 @@
+{
+ "names": {
+  "top": "BLACK",
+  "top_sub": "SETS A TRAP",
+  "bot": "WHITE",
+  "bot_sub": "GRABS A PAWN",
+  "hero": "top",
+  "av_top": "k",
+  "av_top_bg": [
+   0.45,
+   0.36,
+   0.18
+  ],
+  "av_bot": "K",
+  "av_bot_bg": [
+   0.3,
+   0.31,
+   0.34
+  ]
+ },
+ "header": [
+  "THE ENGLUND TRAP",
+  "mate on move 8"
+ ],
+ "intro": 3.2,
+ "hook": {
+  "ply": 16,
+  "glow": "c1",
+  "glow_rgb": [
+   1.0,
+   0.25,
+   0.2
+  ],
+  "arrows": [
+   [
+    "b2",
+    "c1",
+    "red"
+   ]
+  ],
+  "plate": [
+   "MATE ON MOVE 8",
+   "White never saw it"
+  ],
+  "plate_y": 0.3
+ },
+ "default_d": 0.42,
+ "plan": {
+  "3": {
+   "d": 1.6,
+   "voice": "gambit",
+   "cap": [
+    "Black gives up",
+    "A PAWN"
+   ]
+  },
+  "8": {
+   "d": 1.9,
+   "voice": "check",
+   "cap": [
+    "Check —",
+    "AND b2 IS HIT"
+   ],
+   "arrows": [
+    [
+     "b4",
+     "b2"
+    ]
+   ]
+  },
+  "10": {
+   "d": 1.9,
+   "voice": "pawn",
+   "cap": [
+    "Now the a1",
+    "ROOK IS HIT!"
+   ],
+   "arrows": [
+    [
+     "b2",
+     "a1"
+    ]
+   ]
+  },
+  "11": {
+   "d": 2.2,
+   "voice": "mistake",
+   "cap": [
+    "Block with the bishop?",
+    "MISTAKE!"
+   ]
+  },
+  "12": {
+   "d": 2.0,
+   "voice": "pin",
+   "cap": [
+    "The bishop",
+    "PINS IT!"
+   ],
+   "arrows": [
+    [
+     "b4",
+     "c3"
+    ]
+   ]
+  },
+  "13": {
+   "d": 0.7
+  },
+  "14": {
+   "d": 0.7
+  },
+  "15": {
+   "d": 0.8
+  },
+  "16": {
+   "d": 2.3,
+   "voice": "mate",
+   "cap": [
+    "Queen to c1 —",
+    "CHECKMATE!"
+   ]
+  }
+ },
+ "lost": {
+  "3": "p"
+ },
+ "lost_side": "top",
+ "teach": {
+  "ply": 10,
+  "arrow": [
+   "b1",
+   "c3"
+  ],
+  "cross": [
+   "d2",
+   "c3"
+  ],
+  "cap": [
+   "Correct:",
+   "6.Nc3!"
+  ],
+  "d": 3.8,
+  "title": "HOW NOT TO FALL FOR IT"
+ },
+ "end": {
+  "title": "THE ENGLUND TRAP",
+  "line1": "Black gave up a pawn",
+  "icons": "p",
+  "line2": "and mated on move 8",
+  "line3": "Named after Swedish player Fritz Englund",
+  "q1": "Would you fall for it?",
+  "q2": "1 — yes · 2 — no  ↓",
+  "d": 5.0
+ },
+ "voice": {
+  "hook1": "Checkmate on move eight!",
+  "hook2": "And White never saw it coming.",
+  "gambit": "Black gives up a pawn right away.",
+  "check": "Check, and the b2 pawn is hit.",
+  "pawn": "Pawn gone. Now the rook is attacked!",
+  "mistake": "White blocks with the bishop. Mistake!",
+  "pin": "A pin! White can't escape now.",
+  "mate": "Checkmate!",
+  "teach": "How not to fall for it? Block with the knight!",
+  "end1": "Would you fall for it? Comment below!",
+  "end2": "Follow for a new game every day."
+ },
+ "cues": [
+  [
+   "hook1",
+   "t",
+   0.1
+  ],
+  [
+   "hook2",
+   "after",
+   "hook1",
+   0.15
+  ],
+  [
+   "gambit",
+   "ply",
+   3,
+   0.2
+  ],
+  [
+   "check",
+   "ply",
+   8,
+   0.2
+  ],
+  [
+   "pawn",
+   "ply",
+   10,
+   0.2
+  ],
+  [
+   "mistake",
+   "ply",
+   11,
+   0.2
+  ],
+  [
+   "pin",
+   "ply",
+   12,
+   0.2
+  ],
+  [
+   "mate",
+   "ply",
+   16,
+   0.25
+  ],
+  [
+   "teach",
+   "end0",
+   0.4
+  ],
+  [
+   "end1",
+   "end",
+   1.2
+  ],
+  [
+   "end2",
+   "end",
+   3.0
+  ]
+ ],
+ "music": "trap",
+ "preview_plies": [
+  8,
+  11,
+  12,
+  16
+ ],
+ "seed": 311,
+ "lang": "en"
+}

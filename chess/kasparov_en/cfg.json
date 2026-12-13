@@ -1,0 +1,224 @@
+{
+ "names": {
+  "top": "VESELIN TOPALOV",
+  "top_sub": "BLACK",
+  "bot": "GARRY KASPAROV",
+  "bot_sub": "WORLD CHAMPION",
+  "hero": "bot",
+  "av_top": "k",
+  "av_top_bg": [
+   0.3,
+   0.31,
+   0.34
+  ],
+  "av_bot": "K",
+  "av_bot_bg": [
+   0.55,
+   0.15,
+   0.15
+  ]
+ },
+ "header": [
+  "KASPAROV'S IMMORTAL",
+  "Wijk aan Zee, 1999"
+ ],
+ "intro": 3.3,
+ "hook": {
+  "ply": 46,
+  "glow": "d4",
+  "glow_rgb": [
+   1.0,
+   0.6,
+   0.2
+  ],
+  "arrows": [
+   [
+    "d1",
+    "d4",
+    "orange"
+   ]
+  ],
+  "plate": [
+   "KASPAROV SACS A ROOK",
+   "then hunts the king"
+  ],
+  "plate_y": 0.3
+ },
+ "default_d": 0.16,
+ "ranges": [
+  [
+   41,
+   46,
+   0.3
+  ],
+  [
+   48,
+   72,
+   0.36
+  ],
+  [
+   76,
+   86,
+   0.3
+  ]
+ ],
+ "plan": {
+  "47": {
+   "d": 2.3,
+   "voice": "rook",
+   "cap": [
+    "Move 24:",
+    "ROOK SACRIFICE!"
+   ],
+   "arrows": [
+    [
+     "d1",
+     "d4"
+    ]
+   ]
+  },
+  "48": {
+   "d": 0.9,
+   "cap": [
+    "Topalov",
+    "TAKES IT"
+   ]
+  },
+  "49": {
+   "d": 1.9,
+   "voice": "hunt",
+   "cap": [
+    "The king hunt",
+    "BEGINS"
+   ]
+  },
+  "66": {
+   "d": 1.9,
+   "voice": "king",
+   "cap": [
+    "Black's king",
+    "IS ON c3!"
+   ]
+  },
+  "73": {
+   "d": 1.9,
+   "voice": "again",
+   "cap": [
+    "Another",
+    "ROOK SACRIFICE"
+   ]
+  },
+  "75": {
+   "d": 1.6,
+   "voice": "queen",
+   "cap": [
+    "The bishop",
+    "TAKES THE QUEEN"
+   ]
+  },
+  "87": {
+   "d": 2.6,
+   "voice": "resign",
+   "cap": [
+    "Topalov",
+    "RESIGNS"
+   ]
+  }
+ },
+ "lost": {
+  "48": "R",
+  "74": "R"
+ },
+ "lost_side": "bot",
+ "teach": null,
+ "end": {
+  "title": "KASPAROV'S IMMORTAL",
+  "line1": "Kasparov gave up two rooks",
+  "icons": "RR",
+  "line2": "and chased the king across the board",
+  "line3": "One of the greatest games ever played",
+  "q1": "The best game",
+  "q2": "ever played?  ↓",
+  "d": 5.0
+ },
+ "voice": {
+  "hook1": "Kasparov gives up a rook.",
+  "hook2": "Then hunts the king across the whole board!",
+  "rook": "Move twenty-four. A rook sacrifice!",
+  "hunt": "The king hunt begins!",
+  "king": "The black king is deep in White's camp!",
+  "again": "And another rook sacrifice!",
+  "queen": "The bishop takes the queen.",
+  "resign": "Topalov resigns!",
+  "end1": "The best game ever played? Comment below!",
+  "end2": "Follow for a new game every day."
+ },
+ "cues": [
+  [
+   "hook1",
+   "t",
+   0.1
+  ],
+  [
+   "hook2",
+   "after",
+   "hook1",
+   0.15
+  ],
+  [
+   "rook",
+   "ply",
+   47,
+   0.2
+  ],
+  [
+   "hunt",
+   "ply",
+   49,
+   0.2
+  ],
+  [
+   "king",
+   "ply",
+   66,
+   0.2
+  ],
+  [
+   "again",
+   "ply",
+   73,
+   0.2
+  ],
+  [
+   "queen",
+   "ply",
+   75,
+   0.2
+  ],
+  [
+   "resign",
+   "ply",
+   87,
+   0.3
+  ],
+  [
+   "end1",
+   "end",
+   1.2
+  ],
+  [
+   "end2",
+   "end",
+   3.0
+  ]
+ ],
+ "music": "future",
+ "preview_plies": [
+  47,
+  49,
+  66,
+  87
+ ],
+ "seed": 313,
+ "lang": "en"
+}
