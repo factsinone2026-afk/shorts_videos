@@ -13,8 +13,8 @@ MOVES = json.load(open(os.path.join(WD, "moves.json")))
 PREVIEW = os.environ.get("PREVIEW")
 
 # ---------- layout ----------
-SQ = 110; BX, BY = 132, 470; BS = SQ * 8          # board 880 px
-BARX, BARW = 78, 36                                  # engine bar
+SQ = 98; BX, BY = 84, 470; BS = SQ * 8           # board 784 px — kept inside the Shorts safe zone (right rail x>900, bottom UI y>1520)
+BARX, BARW = 40, 34                                  # engine bar
 LIGHT, DARK = (0xEB/255, 0xEC/255, 0xD0/255), (0x77/255, 0x95/255, 0x56/255)
 HL = (0.96, 0.96, 0.41, 0.55)
 GOLD = (1.0, 0.80, 0.35); TEAL = (0.11, 0.67, 0.65); RED = (0.86, 0.22, 0.20)
@@ -124,7 +124,7 @@ AV_W = avatar(NM.get("av_bot", "K"), 132, None, tuple(NM.get("av_bot_bg", (0.45,
 AV_B = avatar(NM.get("av_top", "k"), 132, None, tuple(NM.get("av_top_bg", (0.30, 0.31, 0.34))))
 HERO_TOP = NM.get("hero", "bot") == "top"
 
-TOP_Y, BOT_Y = 262, 1452  # baseline of names
+TOP_Y, BOT_Y = 395, 1356   # rows: caption band 120-262 | tally 268-332 | top name | board 470-1254 | bottom name  # baseline of names
 def game_static():
     bg = vignette_bg()
     # names with glow
@@ -132,10 +132,10 @@ def game_static():
     arr = np.zeros((H, W, 4), np.uint8)
     s = cairo.ImageSurface.create_for_data(memoryview(arr.reshape(-1)), cairo.FORMAT_ARGB32, W, H, W * 4); cr = cairo.Context(s)
     ct, cb = (GOLD, (0.93, 0.93, 0.96)) if HERO_TOP else ((0.93, 0.93, 0.96), GOLD)
-    text(cr, NM["top"], 262, TOP_Y, 62 if len(NM["top"]) < 13 else 50, ct, anchor="l")
-    text(cr, NM["top_sub"], 264, TOP_Y + 46, 30, (0.75, 0.66, 0.45) if HERO_TOP else (0.6, 0.6, 0.64), anchor="l")
-    text(cr, NM["bot"], 262, BOT_Y, 66 if len(NM["bot"]) < 13 else 52, cb, anchor="l")
-    text(cr, NM["bot_sub"], 264, BOT_Y + 46, 30, (0.6, 0.6, 0.64) if HERO_TOP else (0.75, 0.66, 0.45), anchor="l")
+    text(cr, NM["top"], 222, TOP_Y, 62 if len(NM["top"]) < 13 else 50, ct, anchor="l")
+    text(cr, NM["top_sub"], 224, TOP_Y + 46, 30, (0.75, 0.66, 0.45) if HERO_TOP else (0.6, 0.6, 0.64), anchor="l")
+    text(cr, NM["bot"], 222, BOT_Y, 66 if len(NM["bot"]) < 13 else 52, cb, anchor="l")
+    text(cr, NM["bot_sub"], 224, BOT_Y + 46, 30, (0.6, 0.6, 0.64) if HERO_TOP else (0.75, 0.66, 0.45), anchor="l")
     # board
     for f in range(8):
         for r in range(8):
@@ -153,7 +153,7 @@ def game_static():
     over(bg, cv2.addWeighted(g, 0.9, g, 0, 0)); over(bg, arr)
     # portraits as circles with gold ring
     for c, y in ((AV_B, TOP_Y - 86), (AV_W, BOT_Y - 86)):
-        x = 112
+        x = 72
         cv2.circle(bg, (x + 66, y + 66), 70, (60, 170, 225), 4, cv2.LINE_AA)
         roi = bg[y:y + 132, x:x + 132]; over(roi, c)
     return bg
@@ -226,11 +226,11 @@ def badge(cr, sqname, cls, s, big=1.0):
     cr.arc(cx, cy, r, 0, 2 * math.pi); cr.set_source_rgb(*col); cr.fill()
     glyph(cr, g, cx, cy, r)
 
-def caption(cr, lines, s, y=392):
+def caption(cr, lines, s, y=200, cx=None, maxw=1000):
     if s <= 0: return
     a, b = lines; sz1, sz2 = 44, 64
     w = max(text_w(cr, a, sz1), text_w(cr, b, sz2)) + 70
-    cx = W / 2; sc = 0.85 + 0.15 * back(s)
+    cx = W / 2 if cx is None else cx; sc = (0.85 + 0.15 * back(s)) * min(1.0, maxw / w)
     cr.save(); cr.translate(cx, y); cr.scale(sc, sc)
     rrect(cr, -w / 2, -80, w, 142, 34); cr.set_source_rgba(0.08, 0.08, 0.1, 0.92 * min(1, s * 2)); cr.fill_preserve()
     cr.set_source_rgba(*GOLD, 0.9 * min(1, s * 2)); cr.set_line_width(3); cr.stroke()
@@ -318,12 +318,15 @@ def draw_game(tt):
         yy = TOP_Y + 46 if p % 2 == 0 else BOT_Y + 46
         if p % 2 == 0 and "cap" in pl: yy = None
     if p and yy is not None:
-        wl = text(cr, name, BX + BS, yy, 34, col, anchor="r")
-        text(cr, lbl + "  ·", BX + BS - wl - 10, yy, 34, (1, 1, 1) if p % 2 == 0 else GOLD, anchor="r")
+        sub = NM["top_sub"] if p % 2 == 0 else NM["bot_sub"]; sub_end = 224 + text_w(cr, sub, 30) + 26
+        fs = 34
+        while fs > 22 and text_w(cr, name, fs) + 10 + text_w(cr, lbl + "  ·", fs) > BX + BS - sub_end: fs -= 2
+        wl = text(cr, name, BX + BS, yy, fs, col, anchor="r")
+        text(cr, lbl + "  ·", BX + BS - wl - 10, yy, fs, (1, 1, 1) if p % 2 == 0 else GOLD, anchor="r")
     # given-away tally under Anderssen
     lost = [v for kk, v in LOST.items() if kk <= p]
     if lost:
-        x = BX + BS; y = (TOP_Y - 70) if LOST_TOP else (BOT_Y - 64)
+        x = BX + BS; y = (TOP_Y - 95) if LOST_TOP else (BOT_Y + 104)
         for j, sym in enumerate(reversed(lost)):
             kk = sorted(kk for kk in LOST if kk <= p)[len(lost) - 1 - j]
             sc = back((tt - starts[kk] - 0.1) / 0.35)
@@ -336,16 +339,17 @@ def draw_game(tt):
     s.flush(); return img
 
 def plate(cr, l1, l2, y, sc=1.0, a=1.0, s1=64, s2=76, col2=GOLD):
-    cr.save(); cr.translate(W / 2, y); cr.scale(sc, sc)
     w = max(text_w(cr, l1, s1), text_w(cr, l2, s2)) + 90
+    lim = 800 if y > 860 else 1000; sc = sc * min(1.0, lim / w)
+    cr.save(); cr.translate(470 if y > 860 else W / 2, y); cr.scale(sc, sc)
     rrect(cr, -w / 2, -110, w, 240, 36); cr.set_source_rgba(0.05, 0.05, 0.06, 0.9 * a); cr.fill_preserve()
     cr.set_source_rgba(*col2, 0.95 * a); cr.set_line_width(4); cr.stroke()
     text(cr, l1, 0, -18, s1, (1, 1, 1), alpha=a); text(cr, l2, 0, 82, s2, col2, alpha=a)
     cr.restore()
 
 def header(cr, a=1.0):
-    text(cr, CFG["header"][0], W / 2, 120, 60 if len(CFG["header"][0]) < 20 else 48, GOLD, alpha=a)
-    text(cr, CFG["header"][1], W / 2, 172, 34, (0.75, 0.73, 0.70), alpha=a)
+    text(cr, CFG["header"][0], W / 2, 150, 60 if len(CFG["header"][0]) < 20 else 48, GOLD, alpha=a)
+    text(cr, CFG["header"][1], W / 2, 198, 34, (0.75, 0.73, 0.70), alpha=a)
 
 ARC = {"orange": (1.0, 0.45, 0.1, 0.92), "red": (0.85, 0.15, 0.12, 0.8), "green": (0.35, 0.78, 0.30, 0.92), "blue": (0.3, 0.6, 1.0, 0.9)}
 HK = CFG["hook"]
@@ -379,7 +383,7 @@ def draw_teach(tt):
     if TEACH_BG is None: TEACH_BG = draw_game(starts[T["ply"] + 1] - 0.001)
     img = TEACH_BG.copy()
     s = cairo.ImageSurface.create_for_data(memoryview(img.reshape(-1)), cairo.FORMAT_ARGB32, W, H, W * 4); cr = cairo.Context(s)
-    text(cr, T.get("title", "КАК НЕ ПОПАСТЬСЯ"), W / 2, 120, 60, (0.45, 0.85, 0.45), alpha=k)
+    text(cr, T.get("title", "КАК НЕ ПОПАСТЬСЯ"), W / 2, 160, 60, (0.45, 0.85, 0.45), alpha=k)
     if T.get("cross"):
         xx = ease((tt - 0.3) / 0.3)
         if xx > 0:
@@ -390,7 +394,7 @@ def draw_teach(tt):
     pr = ease((tt - 0.7) / 0.4)
     if pr > 0: arrow(cr, T["arrow"][0], T["arrow"][1], rgba=ARC["green"], prog=pr)
     p2 = back((tt - 1.1) / 0.4)
-    if p2 > 0.02: caption(cr, T["cap"], min(1.0, p2))
+    if p2 > 0.02: caption(cr, T["cap"], min(1.0, p2), y=BY + BS * T.get("cap_y", 0.84), cx=470, maxw=780)
     s.flush()
     if tt < 0.35:
         base = draw_game(END0 - 0.001); img = cv2.addWeighted(base, 1 - k, img, k, 0)
@@ -411,18 +415,21 @@ def draw_end(tt):
             if sym.islower(): cr.arc(0, 0, 31, 0, 2 * math.pi); cr.set_source_rgba(0.86, 0.86, 0.9, 0.92); cr.fill()
             cr.set_source_surface(ICONS[sym], -32, -32); cr.paint(); cr.restore()
     y2 = 1000 if icons else 800
-    text(cr, E["line2"], W / 2, y2, min(48, int(1750 / max(1, len(E["line2"])))), (1, 1, 1), alpha=ease((tt - 0.7) / 0.4))
-    if E.get("line3"): text(cr, E["line3"], W / 2, y2 + 70, min(40, int(1650 / len(E["line3"]))), (0.8, 0.8, 0.85), alpha=ease((tt - 0.9) / 0.4))
+    CX = 470 if y2 > 900 else W / 2
+    def fit(txt, sz, maxw): return min(sz, sz * maxw / max(1, text_w(cr, txt, sz)))
+    text(cr, E["line2"], CX, y2, fit(E["line2"], min(48, int(1750 / max(1, len(E["line2"])))), 800), (1, 1, 1), alpha=ease((tt - 0.7) / 0.4))
+    if E.get("line3"): text(cr, E["line3"], CX, y2 + 70, fit(E["line3"], min(40, int(1650 / len(E["line3"]))), 800), (0.8, 0.8, 0.85), alpha=ease((tt - 0.9) / 0.4))
     q = back((tt - 1.1) / 0.4)
     if q > 0.02:
-        cr.save(); cr.translate(W / 2, 1200); cr.scale(q, q)
-        rrect(cr, -440, -70, 880, 150, 34); cr.set_source_rgba(0.08, 0.08, 0.1, 0.95); cr.fill_preserve()
+        qs = min(1.0, 720 / max(text_w(cr, E["q1"], 46), text_w(cr, E["q2"], 56)))
+        cr.save(); cr.translate(470, 1190); cr.scale(q, q)
+        rrect(cr, -400, -70, 800, 150, 34); cr.set_source_rgba(0.08, 0.08, 0.1, 0.95); cr.fill_preserve()
         cr.set_source_rgba(*GOLD, 0.9); cr.set_line_width(3); cr.stroke()
-        text(cr, E["q1"], 0, -12, 46, (0.85, 0.85, 0.88)); text(cr, E["q2"], 0, 52, 56, GOLD)
+        text(cr, E["q1"], 0, -12, 46 * qs, (0.85, 0.85, 0.88)); text(cr, E["q2"], 0, 52, 56 * qs, GOLD)
         cr.restore()
     sb = back((tt - 2.6) / 0.4)
     if sb > 0.02:
-        cr.save(); cr.translate(W / 2, 1360); cr.scale(sb, sb)
+        cr.save(); cr.translate(470, 1350); cr.scale(sb, sb)
         rrect(cr, -250, -42, 500, 84, 42); cr.set_source_rgb(0.80, 0.12, 0.10); cr.fill()
         text(cr, "ПОДПИШИСЬ" if LANG == "ru" else "SUBSCRIBE", 0, 14, 40, (1, 1, 1)); cr.restore()
     s.flush(); return dark

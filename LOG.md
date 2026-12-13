@@ -128,3 +128,6 @@ Windsor notes: trial = only last 30 days of history; YouTube Analytics fields (v
 
 ## 2026-12-13 — What If RU
 - WhatIf_Sleep_RU (34.2s), WhatIf_Freezer_RU (37.4s), WhatIf_Gum_RU (37.0s); LANG_=ru in scripts, ‰ / °C, RU outro. All −14 LUFS, ASR ≥0.94.
+
+## 2026-12-13 — Chess layout v2 (Shorts safe zone)
+- User: elements overlapped (YouTube right rail over h-file, bottom name under channel title, captions over top name/tally). chess_story.py: board 98px squares at (84,470), all content x<900 below y≈960 and y<1520; caption band y=200 above top row; tally row above top name (or below bottom sub); ticker font auto-fits after sub label; intro plate/end card/teach caption centred at x=470 with width fit. Re-rendered 6: Fischer_RU, DeepBlue_RU, Blackburne_RU, Sindarov_EN, Fischer_EN, DeepBlue_EN (≈−14 LUFS).
