@@ -38,11 +38,17 @@ def icon(cr,kind,x,y,s,a=0.55):
     cr.restore()
 def png(w,h,fn,draw):
     s=cairo.ImageSurface(cairo.FORMAT_RGB24,w,h); cr=cairo.Context(s); draw(cr,w,h); s.write_to_png(fn)
-OUT="../branding/whatif/"
+import os
+RU = os.environ.get("LANG_") == "ru"
+OUT = "../branding/whatif_ru/" if RU else "../branding/whatif/"
+os.makedirs(OUT, exist_ok=True)
+T = dict(av=("ЧТО ЕСЛИ", 92) if RU else ("WHAT IF", 104), title="А ЧТО ЕСЛИ" if RU else "WHAT IF DAILY",
+         sub="Обычные вещи. Честные ответы." if RU else "Everyday things. Real answers.",
+         foot="НОВЫЙ РОЛИК КАЖДЫЙ ДЕНЬ" if RU else "NEW SHORT EVERY DAY")
 # avatar 800x800
 def avatar(cr,w,h):
     bgfill(cr,w,h); qmark(cr,400,320,185)
-    text(cr,400,610,"WHAT IF",104,(1,1,1))
+    text(cr,400,610,T["av"][0],T["av"][1],(1,1,1))
 png(800,800,OUT+"avatar_800.png",avatar)
 # watermark 150x150 (transparent)
 s=cairo.ImageSurface(cairo.FORMAT_ARGB32,150,150); cr=cairo.Context(s); qmark(cr,75,75,68,ring=False); s.write_to_png(OUT+"watermark_150.png")
@@ -54,11 +60,11 @@ def banner(cr,w,h):
         x=rnd.uniform(80,w-80); y=rnd.uniform(420,1020)
         if 470<x<2090 and 500<y<940: continue
         icon(cr,kinds[i%6],x,y,rnd.uniform(50,90),rnd.uniform(0.2,0.45))
-    cr.select_font_face("Montserrat",0,1); cr.set_font_size(112); tw=cr.text_extents("WHAT IF DAILY")[4]
+    cr.select_font_face("Montserrat",0,1); cr.set_font_size(112); tw=cr.text_extents(T["title"])[4]
     R=130; gap=50; x0=1280-(2*R+gap+tw)/2
     qmark(cr,x0+R,700,R)
-    text(cr,x0+2*R+gap,700,"WHAT IF DAILY",112,(1,1,1),center=False)
-    text(cr,x0+2*R+gap+4,775,"Everyday things. Real answers.",48,YEL,bold=0,center=False)
+    text(cr,x0+2*R+gap,700,T["title"],112,(1,1,1),center=False)
+    text(cr,x0+2*R+gap+4,775,T["sub"],48,YEL,bold=0,center=False)
     for k,xx in (("phone",880),("clock",1500),("zzz",1640)): pass
-    text(cr,1280,895,"NEW SHORT EVERY DAY",40,(0.85,0.85,0.95),bold=1)
+    text(cr,1280,895,T["foot"],40,(0.85,0.85,0.95),bold=1)
 png(2560,1440,OUT+"banner_2560x1440.png",banner)
