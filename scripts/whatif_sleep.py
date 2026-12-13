@@ -24,8 +24,26 @@ TXT = [("WHAT IF YOU", "STOPPED SLEEPING?", YEL), ("LIKE A BLOOD", "ALCOHOL OF 0
 TIME = ["", "17 HOURS", "24 HOURS", "1+ DAY", "SEVERAL DAYS", "11 DAYS", "SINCE 1997", ""]
 CHIP = ["", "Source: CDC / NIOSH", "0.10% — above the 0.08% US driving limit", "Up to 30 seconds — CDC",
         "Reported in Randy Gardner's 1964 experiment", "Randy Gardner, age 17, San Diego", "Guinness, 1997 · Don't try this", "Tell me in the comments ↓"]
+LANG = os.environ.get("LANG_", "en")
+if LANG == "ru":
+    LINES = [["Что будет, если перестать спать?", "Смотри по часам."],
+         "Через семнадцать часов без сна мозг работает, как у слегка выпившего.",
+         "Через сутки — как у пьяного.",
+         "Потом мозг начинает отключаться на секунды. Это микросон.",
+         "Через несколько суток человек видит то, чего нет.",
+         "Рекорд — семнадцатилетний Рэнди Гарднер. Одиннадцать суток, в шестьдесят четвёртом году.",
+         "Книга Гиннесса перестала фиксировать этот рекорд. Слишком опасно.",
+         "А сколько ты максимум не спал? Напиши!",
+         "Подпишись — завтра новое «что если».",
+         "Итак, вопрос:"]
+    TXT = [("ЧТО БУДЕТ, ЕСЛИ", "ПЕРЕСТАТЬ СПАТЬ?", YEL), ("КАК ПОСЛЕ", "0,5 ‰ АЛКОГОЛЯ", YEL), ("КАК У", "ПЬЯНОГО", RED),
+       ("МИКРОСОН:", "МОЗГ ОТКЛЮЧАЕТСЯ", CYAN), ("НАЧИНАЮТСЯ", "ГАЛЛЮЦИНАЦИИ", PINK), ("РЕКОРД:", "11 СУТОК БЕЗ СНА", YEL),
+       ("СЛИШКОМ ОПАСНО —", "РЕКОРД ЗАКРЫТ", RED), ("А ТВОЙ", "РЕКОРД?", YEL)]
+    TIME = ["", "17 ЧАСОВ", "24 ЧАСА", "БОЛЬШЕ СУТОК", "НЕСКОЛЬКО СУТОК", "11 СУТОК", "С 1997 ГОДА", ""]
+    CHIP = ["", "Источник: CDC (США)", "1 ‰ — выше лимита для водителей в США", "До 30 секунд — CDC",
+        "Так было в опыте Рэнди Гарднера, 1964", "Рэнди Гарднер, 17 лет, Сан-Диего", "Книга Гиннесса, 1997 · Не повторяй!", "Пиши в комментариях ↓"]
 NS = 8
-CLIPS, SPLIT, LOG = K.voice(LINES, OUT, "en"); D = K.durations(CLIPS, NS)
+CLIPS, SPLIT, LOG = K.voice(LINES, OUT, LANG); D = K.durations(CLIPS, NS)
 
 def face(cr, x, y, s, lid=0.5, t=0.0, bags=0.0):
     cr.save(); cr.translate(x, y); cr.scale(s, s)
@@ -61,8 +79,8 @@ def meter(cr, val, t, legal=0.08):
     cr.rectangle(x0, y0, w, h); cr.set_source_rgba(1, 1, 1, 0.08); cr.fill()
     cr.rectangle(x0, y0, w * min(1, v / 0.12), h); cr.set_source_rgb(*(rgb(RED) if v >= legal else rgb(YEL))); cr.fill()
     lx = x0 + w * legal / 0.12; cr.move_to(lx, y0 - 30); cr.line_to(lx, y0 + h + 30); cr.set_source_rgb(1, 1, 1); cr.set_line_width(5); cr.set_dash([12, 8]); cr.stroke(); cr.set_dash([])
-    cr.select_font_face("Montserrat", 0, 1); cr.set_font_size(34); cr.move_to(lx - 110, y0 + h + 70); cr.set_source_rgb(1, 1, 1); cr.show_text("US limit 0.08%")
-    C.bigtext(cr, 540, y0 - 80, f"BAC {v:.2f}%", 96, rgb(RED) if v >= legal else rgb(YEL))
+    cr.select_font_face("Montserrat", 0, 1); cr.set_font_size(34); cr.move_to(lx - 110, y0 + h + 70); cr.set_source_rgb(1, 1, 1); cr.show_text("US limit 0.08%" if LANG != "ru" else "лимит США 0,8 ‰")
+    C.bigtext(cr, 540, y0 - 80, f"BAC {v:.2f}%" if LANG != "ru" else f"{v * 10:.1f} ‰".replace(".", ","), 96, rgb(RED) if v >= legal else rgb(YEL))
     # beer glass
     cr.save(); cr.translate(540, 1130)
     cr.move_to(-90, -130); cr.line_to(-70, 130); cr.line_to(70, 130); cr.line_to(90, -130); cr.close_path()
@@ -91,7 +109,7 @@ def art(sc, t, L):
     elif sc == 3:
         C.bg(cr, t, 4, glowc=(0.1, 0.5, 0.8)); blink = 1.0 if (t % 1.2) > 0.6 else 0.6 + 0.4 * ((t % 1.2) / 0.6)
         face(cr, 540, 1000, 1.0, lid=blink, bags=1.0)
-        if blink > 0.95: C.bigtext(cr, 540, 760, "OFF", 90, rgb(CYAN))
+        if blink > 0.95: C.bigtext(cr, 540, 760, "OFF" if LANG != "ru" else "ВЫКЛ", 90, rgb(CYAN))
     elif sc == 4:
         C.bg(cr, t, 5, glowc=(0.7, 0.2, 0.6)); face(cr, 540, 1080, 0.9, lid=0.45, bags=1.0)
         for i in range(6):   # floating hallucination shapes
@@ -103,7 +121,7 @@ def art(sc, t, L):
         C.bg(cr, t, 7, glowc=(0.7, 0.15, 0.15))
         cr.arc(540, 980, 260, 0, 2 * math.pi); cr.set_source_rgb(*rgb(RED)); cr.fill()
         cr.rectangle(370, 940, 340, 80); cr.set_source_rgb(1, 1, 1); cr.fill()
-        C.bigtext(cr, 540, 1340, "DON'T TRY THIS", 70, (1, 1, 1))
+        C.bigtext(cr, 540, 1340, "DON'T TRY THIS" if LANG != "ru" else "НЕ ПОВТОРЯЙ", 70, (1, 1, 1))
     elif sc == 7:
         C.bg(cr, t, 8); face(cr, 540, 1000, 1.0, lid=0.5, bags=0.6)
         C.bigtext(cr, 860, 700, "?", 200, rgb(YEL), 0.8 + 0.2 * math.sin(t * 4))
@@ -116,6 +134,6 @@ def draw(sc, t, L):
     return K.chip(im, CHIP[sc], t, y=1430)
 
 if os.environ.get("PREVIEW"):
-    for sc in range(NS): draw(sc, 0.0 if sc == 0 else min(1.6, D[sc] - 0.05), D[sc]).convert("RGB").save(f"{OUT}/prev_{sc}.jpg", quality=88)
+    for sc in range(NS): draw(sc, 0.0 if sc == 0 else min(1.6, D[sc] - 0.05), D[sc]).convert("RGB").save(f"{OUT}/prev_{LANG}_{sc}.jpg", quality=88)
     C.outro(1.6).convert("RGB").save(f"{OUT}/prev_outro.jpg"); print("durations", [round(x, 2) for x in D], round(sum(D), 1)); sys.exit()
-print(K.render(OUT, "WhatIf_Sleep", NS, D, CLIPS, draw, style=os.environ.get("MUSIC", "piano"), seed=401, lang="en", outro=C.outro))
+print(K.render(OUT, "WhatIf_Sleep" + ("_RU" if LANG == "ru" else ""), NS, D, CLIPS, draw, style=os.environ.get("MUSIC", "piano"), seed=401, lang=LANG, outro=C.outro))

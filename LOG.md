@@ -125,3 +125,6 @@ Windsor notes: trial = only last 30 days of history; YouTube Analytics fields (v
 - №2 What if you put your phone in the freezer? (Apple 0–35°C operating, cold = temporary battery loss/shutdown/no charging, condensation risk, heat is worse) — videos/WhatIf_Freezer.mp4 35.9 s, future.
 - №3 What if you swallowed gum? (Mayo Clinic, Cleveland Clinic, Scientific American) — videos/WhatIf_Gum.mp4 32.3 s, synthwave.
 - AWAITING APPROVAL; channel name/handle not yet given.
+
+## 2026-12-13 — What If RU
+- WhatIf_Sleep_RU (34.2s), WhatIf_Freezer_RU (37.4s), WhatIf_Gum_RU (37.0s); LANG_=ru in scripts, ‰ / °C, RU outro. All −14 LUFS, ASR ≥0.94.

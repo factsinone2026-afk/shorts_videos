@@ -102,14 +102,14 @@ def outro(t, lang="en"):
     cr.move_to(-e[4] / 2 + 6, 105); cr.set_source_rgb(0.08, 0.07, 0.15); cr.show_text("?"); cr.restore()
     a = ease((t - 0.3) / 0.4)
     if a > 0:
-        bigtext(cr, 540, 1150, "WHAT IF…", 120, (1, 1, 1), a)
-        cr.select_font_face("Montserrat", 0, 0); cr.set_font_size(44); txt = "A new what-if every day"; e = cr.text_extents(txt)
+        bigtext(cr, 540, 1150, "WHAT IF…" if lang != "ru" else "ЧТО ЕСЛИ…", 120 if lang != "ru" else 104, (1, 1, 1), a)
+        cr.select_font_face("Montserrat", 0, 0); cr.set_font_size(44); txt = "A new what-if every day" if lang != "ru" else "Новое «что если» каждый день"; e = cr.text_extents(txt)
         cr.move_to(540 - e[4] / 2, 1230); cr.set_source_rgba(0.85, 0.85, 0.95, a); cr.show_text(txt)
     b = back((t - 0.7) / 0.4)
     if b > 0.02:
         cr.save(); cr.translate(540, 1360); cr.scale(b, b)
         cr.new_sub_path(); cr.arc(-200, 0, 46, math.pi / 2, 3 * math.pi / 2); cr.arc(200, 0, 46, -math.pi / 2, math.pi / 2); cr.close_path()
         cr.set_source_rgb(0.85, 0.12, 0.12); cr.fill()
-        cr.select_font_face("Montserrat", 0, 1); cr.set_font_size(46); e = cr.text_extents("FOLLOW")
-        cr.move_to(-e[4] / 2, 16); cr.set_source_rgb(1, 1, 1); cr.show_text("FOLLOW"); cr.restore()
+        cr.select_font_face("Montserrat", 0, 1); cr.set_font_size(46); lab = "FOLLOW" if lang != "ru" else "ПОДПИШИСЬ"; e = cr.text_extents(lab)
+        cr.move_to(-e[4] / 2, 16); cr.set_source_rgb(1, 1, 1); cr.show_text(lab); cr.restore()
     return K.vignette(K.to_pil(s), 0.4)

@@ -25,8 +25,26 @@ TXT = [("WHAT IF YOU", "SWALLOWED GUM?", PINK), ("DOWN IT GOES", "TO YOUR STOMAC
 TIME = ["", "1 SECOND", "1 HOUR", "1 DAY", "2–5 DAYS", "7 YEARS?", "CAREFUL", ""]
 CHIP = ["", "", "Source: Mayo Clinic", "It moves through like other food", "Normal digestion time — Mayo Clinic",
         "Scans don't show old gum — Scientific American", "Large amounts can block intestines — Mayo Clinic", "Tell me in the comments ↓"]
+LANG = os.environ.get("LANG_", "en")
+if LANG == "ru":
+    LINES = [["Что будет, если проглотить жвачку?", "Она правда останется на семь лет?"],
+         "Она проскальзывает прямо в желудок.",
+         "Организм не может её переварить. Основа жвачки в основном синтетическая.",
+         "Но она не прилипает. Она просто движется дальше вместе с едой.",
+         "Через несколько дней она выходит из организма.",
+         "Семь лет? Это миф. Врачи не находят внутри старую жвачку.",
+         "Только не глотай много. Большой комок может закупорить кишечник, особенно у детей.",
+         "Кто рассказал тебе про семь лет? Напиши!",
+         "Подпишись — завтра новое «что если».",
+         "Итак, вопрос:"]
+    TXT = [("ЧТО БУДЕТ, ЕСЛИ", "ПРОГЛОТИТЬ ЖВАЧКУ?", PINK), ("ОНА ПОПАДАЕТ", "В ЖЕЛУДОК", PINK), ("ОРГАНИЗМ НЕ МОЖЕТ", "ЕЁ ПЕРЕВАРИТЬ", YEL),
+       ("НО ОНА", "НЕ ЗАСТРЕВАЕТ", GREEN), ("ЧЕРЕЗ ПАРУ ДНЕЙ", "ЕЁ НЕТ", GREEN), ("СЕМЬ ЛЕТ?", "МИФ!", RED),
+       ("НО НЕ ГЛОТАЙ", "МНОГО", RED), ("КТО ТЕБЕ РАССКАЗАЛ", "ПРО 7 ЛЕТ?", YEL)]
+    TIME = ["", "1 СЕКУНДА", "1 ЧАС", "1 ДЕНЬ", "2–5 ДНЕЙ", "7 ЛЕТ?", "ОСТОРОЖНО", ""]
+    CHIP = ["", "", "Источник: клиника Мэйо (США)", "Движется, как обычная еда", "Обычное время пищеварения — клиника Мэйо",
+        "На снимках старой жвачки нет — Scientific American", "Большой комок может закупорить кишечник — клиника Мэйо", "Пиши в комментариях ↓"]
 NS = 8
-CLIPS, SPLIT, LOG = K.voice(LINES, OUT, "en"); D = K.durations(CLIPS, NS)
+CLIPS, SPLIT, LOG = K.voice(LINES, OUT, LANG); D = K.durations(CLIPS, NS)
 
 # digestive path (screen coords): mouth → esophagus → stomach → small intestine loops → colon → exit
 PATH = [(540, 700), (540, 820), (545, 930), (580, 990), (640, 1020), (660, 1060), (600, 1100), (480, 1110), (440, 1150), (520, 1180),
@@ -62,7 +80,7 @@ def art(sc, t, L):
     if sc == 0:
         C.bg(cr, t, 1, glowc=(0.8, 0.2, 0.5)); body(cr, t); gum(cr, 620, 1000, 44, t)
         cr.move_to(660, 980); cr.line_to(800, 860); cr.set_source_rgb(1, 1, 1); cr.set_line_width(5); cr.stroke()
-        cr.rectangle(700, 740, 300, 130); cr.set_source_rgb(*rgb(RED)); cr.fill(); C.bigtext(cr, 850, 830, "7 YEARS?", 62, (1, 1, 1))
+        cr.rectangle(700, 740, 300, 130); cr.set_source_rgb(*rgb(RED)); cr.fill(); C.bigtext(cr, 850, 830, "7 YEARS?" if LANG != "ru" else "7 ЛЕТ?", 62, (1, 1, 1))
     elif sc in (1, 2, 3, 4):
         C.bg(cr, t, sc + 1, glowc=(0.8, 0.2, 0.5)); body(cr, t)
         p0, p1 = {1: (0.0, 0.17), 2: (0.17, 0.2), 3: (0.2, 0.8), 4: (0.8, 1.0)}[sc]
@@ -71,11 +89,11 @@ def art(sc, t, L):
             for i in range(8):
                 a = t * 2 + i; cr.arc(620 + math.cos(a) * 70, 1000 + math.sin(a * 1.4) * 40, 8, 0, 2 * math.pi)
                 cr.set_source_rgba(0.6, 1, 0.5, 0.6); cr.fill()
-        if sc == 4 and k > 0.85: C.bigtext(cr, 540, 1500, "BYE!", 90, rgb(GREEN), ease((k - 0.85) / 0.15))
+        if sc == 4 and k > 0.85: C.bigtext(cr, 540, 1500, "BYE!" if LANG != "ru" else "ПОКА!", 90, rgb(GREEN), ease((k - 0.85) / 0.15))
     elif sc == 5:
         C.bg(cr, t, 6, glowc=(0.8, 0.2, 0.2))
         cr.rectangle(290, 700, 500, 460); cr.set_source_rgb(1, 1, 1); cr.fill(); cr.rectangle(290, 700, 500, 110); cr.set_source_rgb(*rgb(RED)); cr.fill()
-        C.bigtext(cr, 540, 1050, "7 YEARS", 92, (0.1, 0.1, 0.15)); C.cross(cr, 540, 950, 200 * ease((t - 0.4) / 0.3), 0.9)
+        C.bigtext(cr, 540, 1050, "7 YEARS" if LANG != "ru" else "7 ЛЕТ", 92, (0.1, 0.1, 0.15)); C.cross(cr, 540, 950, 200 * ease((t - 0.4) / 0.3), 0.9)
     elif sc == 6:
         C.bg(cr, t, 7, glowc=(0.8, 0.5, 0.1))
         for i in range(9): gum(cr, 320 + (i % 3) * 220, 1000 + (i // 3) * 150, 60, t + i)
@@ -92,6 +110,6 @@ def draw(sc, t, L):
     return K.chip(im, CHIP[sc], t, y=1440)
 
 if os.environ.get("PREVIEW"):
-    for sc in range(NS): draw(sc, 0.0 if sc == 0 else min(1.8, D[sc] - 0.05), D[sc]).convert("RGB").save(f"{OUT}/prev_{sc}.jpg", quality=88)
+    for sc in range(NS): draw(sc, 0.0 if sc == 0 else min(1.8, D[sc] - 0.05), D[sc]).convert("RGB").save(f"{OUT}/prev_{LANG}_{sc}.jpg", quality=88)
     print("durations", [round(x, 2) for x in D], round(sum(D), 1)); sys.exit()
-print(K.render(OUT, "WhatIf_Gum", NS, D, CLIPS, draw, style=os.environ.get("MUSIC", "synthwave"), seed=405, lang="en", outro=C.outro))
+print(K.render(OUT, "WhatIf_Gum" + ("_RU" if LANG == "ru" else ""), NS, D, CLIPS, draw, style=os.environ.get("MUSIC", "synthwave"), seed=405, lang=LANG, outro=C.outro))
