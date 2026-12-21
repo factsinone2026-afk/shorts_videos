@@ -188,6 +188,7 @@ def render(outdir, name, ns, ds, clips, draw, style, seed=1, crf=18, lang="ru", 
     files = []; ff = draw(0, 0.0, ds[0]).convert("RGB")
     for sc, dur in enumerate(ds):
         out = f"{outdir}/{name}_s{sc}.mp4"
+        if os.environ.get("RESUME") and os.path.exists(out): files.append(out); continue
         p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
             "-i", "-", "-c:v", "libx264", "-crf", str(crf), "-preset", "medium", "-pix_fmt", "yuv420p", out + ".tmp.mp4"], stdin=subprocess.PIPE)
         n = int(round(dur * FPS))
