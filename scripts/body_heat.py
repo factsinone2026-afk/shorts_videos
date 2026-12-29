@@ -274,7 +274,7 @@ def osd(im, l1, l2, t, sc, instant=False):
 def draw(sc, t, L):
     im = K.vignette(art(sc, t, L), 0.3)
     im = osd(im, *TXT[sc], t, sc, instant=(sc == 0))
-    if sc == 0 and t >= MYTH_T: im = K.stamp(im, STAMP_W, t - MYTH_T, 560, 1200, col=(120, 255, 210), rot=-8)
+    if sc == 0 and t >= MYTH_T: im = K.stamp(im, STAMP_W, t - MYTH_T, 560, 1200, col=(18, 16, 80), rot=-8)
     if sc == 5: return K.chip(im, CHIP[5], max(0.0, t - L * 0.45), y=1395)
     return K.chip(im, CHIP[sc], t, y=1395) if CHIP[sc] else im
 
